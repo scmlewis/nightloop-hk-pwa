@@ -1,0 +1,27 @@
+name: Refresh HK Corridor Data
+
+on:
+  schedule:
+    # Weekly Monday 02:00 HKT (Sunday 18:00 UTC) to pick up weekly HyD excavation permits & quarterly lamp posts
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Castle Peak Road ETL (live HyD + CSDI + HKO)
+        run: python3 etl/build_corridor.py --force
+      - name: Commit updated corridor assets
+        run: |
+          git config user.name "nightloop-etl-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/data/
+          git diff --staged --quiet || git commit -m "chore(data): weekly HyD lamp post & excavation refresh"
+          git push

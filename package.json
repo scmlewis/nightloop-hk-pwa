@@ -1,0 +1,19 @@
+{
+  "name": "nightloop-hk-pwa",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lamp-Post Night Run & Safety Route Scorer PWA for Hong Kong (Castle Peak Road Corridor)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "etl": "python3 etl/build_corridor.py",
+    "etl:refresh": "python3 etl/build_corridor.py --force"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}

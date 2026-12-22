@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "name": "curated_lcsd_lit_promenades",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tsuen Wan Waterfront Promenade (LCSD)",
+        "source": "curated_lcsd_override",
+        "min_light_score": 88,
+        "notes": "Continuously lit LCSD coastal promenade (excluded from HyD highway lamp post dataset)"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [114.1155, 22.3665],
+          [114.1112, 22.3688],
+          [114.1072, 22.3702],
+          [114.1028, 22.3708],
+          [114.0985, 22.3712],
+          [114.0938, 22.3715]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Gold Coast Piazza & Waterfront Promenade",
+        "source": "curated_lcsd_override",
+        "min_light_score": 86,
+        "notes": "Private/resort waterfront promenade with full pedestrian lighting"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [113.9942, 22.3718],
+          [113.9912, 22.3736],
+          [113.9885, 22.3748],
+          [113.9860, 22.3752]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tuen Mun Promenade & Castle Peak Bay Waterfront (LCSD)",
+        "source": "curated_lcsd_override",
+        "min_light_score": 88,
+        "notes": "LCSD waterfront & Wu Chui Road / Tuen Mun Pier promenade lighting"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [113.9775, 22.3788],
+          [113.9742, 22.3758],
+          [113.9708, 22.3728],
+          [113.9675, 22.3726],
+          [113.9652, 22.3742]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tuen Mun River Promenade (LCSD)",
+        "source": "curated_lcsd_override",
+        "min_light_score": 86,
+        "notes": "Lit riverside jogging path connecting Tuen Mun Pier to Tuen Mun Town Centre"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [113.9688, 22.3745],
+          [113.9698, 22.3805],
+          [113.9712, 22.3865],
+          [113.9722, 22.3932]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0E12" />
+    <meta
+      name="description"
+      content="NightLoop HK — Lamp-Post Night Run & Safety Route Scorer PWA for Hong Kong using HyD Lamp Posts, CSDI 3D Pedestrian Network, and HKO nighttime conditions."
+    />
+    <title>NightLoop HK — Lamp-Post Night Run &amp; Safety Route Scorer</title>
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Full-bleed MapLibre Dark Canvas -->
+      <main class="map-stage" aria-label="Interactive night running safety map">
+        <div id="map" class="map-canvas"></div>
+
+        <!-- Top-Left Floating Brand + Live HKO Night Conditions Bar -->
+        <header class="hud-top">
+          <div class="brand-cluster">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 20V7a3 3 0 0 1 3-3h3" stroke="#E5E7EB" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="18" cy="6.5" r="2.6" fill="#F5A623"/>
+                <path d="M3 19c4-1 6-5 9-5s5 3 9 2" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">NightLoop HK</h1>
+              <p class="brand-subtitle">Castle Peak Rd · Tsuen Wan ↔ Tuen Mun</p>
+            </div>
+          </div>
+
+          <div id="hko-bar" class="hko-telemetry" aria-live="polite">
+            <span class="mono-dim">Loading HKO night conditions…</span>
+          </div>
+        </header>
+
+        <!-- Active HKO Warning Strip (only shown if HKO warnsum has active alerts) -->
+        <div id="hko-warning-strip" class="warning-strip" hidden role="status"></div>
+
+        <!-- Live GPS Dark-Gap Proximity Alert (only shown when GPS Companion is active) -->
+        <div id="gps-alert-banner" class="gps-banner" hidden role="status" aria-live="assertive"></div>
+
+        <!-- Floating Map Legend & Quick Actions (bottom-right) -->
+        <aside class="map-legend" aria-label="Map lighting legend">
+          <div class="legend-row">
+            <span class="swatch swatch-lit"></span><span>Well-lit HyD</span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-promenade"></span><span>LCSD Promenade</span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-caution"></span><span>Sparse lighting</span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-dark"></span><span>Dark gap (&gt;35m)</span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-exc"></span><span>HyD Excavation</span>
+          </div>
+        </aside>
+
+        <!-- Click-to-flag helper toast -->
+        <div id="map-mode-banner" class="mode-banner" hidden>
+          <span id="map-mode-text">Tap the map to drop a broken/unlit lamp flag</span>
+          <button type="button" id="cancel-map-mode-btn" class="btn-ghost-xs">Cancel</button>
+        </div>
+      </main>
+
+      <!-- Side Control Panel (Desktop) / Collapsible Sheet (Mobile) -->
+      <aside id="control-panel" class="control-panel" aria-label="Route planner and safety scorer">
+        <div class="sheet-handle-bar">
+          <button
+            type="button"
+            id="mobile-sheet-toggle"
+            class="sheet-handle-btn"
+            aria-expanded="true"
+            aria-controls="panel-scroll"
+            aria-label="Toggle route controls panel"
+          >
+            <span class="sheet-grip" aria-hidden="true"></span>
+            <span id="mobile-sheet-label" class="sheet-handle-label">Route &amp; Safety Controls</span>
+          </button>
+        </div>
+
+        <!-- Mode Navigation Tabs -->
+        <nav class="panel-tabs" role="tablist" aria-label="Scorer modes">
+          <button
+            type="button"
+            id="tab-plan"
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-plan"
+            data-tab="plan"
+          >
+            Plan Route
+          </button>
+          <button
+            type="button"
+            id="tab-audit"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-audit"
+            data-tab="audit"
+          >
+            Audit GPX
+          </button>
+          <button
+            type="button"
+            id="tab-field"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-field"
+            data-tab="field"
+          >
+            Field Tools
+          </button>
+        </nav>
+
+        <div id="panel-scroll" class="panel-scroll">
+          <!-- TAB 1: PLAN ROUTE -->
+          <section id="view-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan">
+            <div class="section-block">
+              <div class="section-head">
+                <h2 class="section-label">Castle Peak Road Presets</h2>
+                <button type="button" id="clear-route-btn" class="link-btn">Clear</button>
+              </div>
+              <div id="preset-grid" class="preset-grid"></div>
+              <p class="hint-text">Or click anywhere on the map to add Start, Via, and Finish waypoints.</p>
+            </div>
+
+            <div class="section-block">
+              <div class="slider-header">
+                <label for="safety-slider" class="section-label">Routing Priority</label>
+                <span id="safety-slider-readout" class="mono-accent">Balanced (65%)</span>
+              </div>
+              <input
+                type="range"
+                id="safety-slider"
+                min="0"
+                max="100"
+                step="5"
+                value="65"
+                aria-valuetext="Balanced: 65 percent lighting and continuity priority"
+              />
+              <div class="slider-scale">
+                <span>Shortest path</span>
+                <span>Max lamp &amp; pavement continuity</span>
+              </div>
+            </div>
+
+            <!-- Waypoints summary -->
+            <div id="waypoints-strip" class="waypoints-strip" hidden></div>
+
+            <!-- Route Score & Breakdown -->
+            <div id="route-report" class="report-block" aria-live="polite">
+              <div class="empty-state">
+                <p>Select a Castle Peak Road preset or tap two points on the map to score a night run.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: AUDIT GPX -->
+          <section id="view-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit" hidden>
+            <div class="section-block">
+              <h2 class="section-label">Upload Strava / Garmin GPX</h2>
+              <label for="gpx-file-input" id="gpx-dropzone" class="dropzone">
+                <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml" />
+                <span class="dropzone-title">Drop a <code>.gpx</code> file or tap to browse</span>
+                <span class="dropzone-sub">Processed 100% locally in a Web Worker against HyD lamp posts &amp; CSDI footpaths</span>
+              </label>
+              <div class="action-row">
+                <button type="button" id="load-sample-gpx-btn" class="btn-secondary">
+                  Audit Sample Tsuen Wan → Sham Tseng GPX
+                </button>
+              </div>
+            </div>
+
+            <div id="audit-report" class="report-block" aria-live="polite">
+              <div class="empty-state">
+                <p>Upload any GPX along Castle Peak Road to pinpoint every unlit gap &gt; 35 m, staircase, and active excavation before you lace up.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: FIELD TOOLS & OFFLINE PWA -->
+          <section id="view-field" class="tab-panel" role="tabpanel" aria-labelledby="tab-field" hidden>
+            <div class="section-block">
+              <h2 class="section-label">Map Overlays</h2>
+              <div class="toggle-list">
+                <label class="toggle-row" for="layer-lamps">
+                  <span>HyD Streetlamp Glow <small id="stat-lamps-count" class="mono-dim"></small></span>
+                  <input type="checkbox" id="layer-lamps" checked />
+                </label>
+                <label class="toggle-row" for="layer-dark-gaps">
+                  <span>Corridor Dark Gaps (&gt;35m unlit)</span>
+                  <input type="checkbox" id="layer-dark-gaps" checked />
+                </label>
+                <label class="toggle-row" for="layer-excavations">
+                  <span>HyD Issued Excavations</span>
+                  <input type="checkbox" id="layer-excavations" checked />
+                </label>
+                <label class="toggle-row" for="layer-expressway">
+                  <span>Show Filtered Expressway Lamps</span>
+                  <input type="checkbox" id="layer-expressway" />
+                </label>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h2 class="section-label">Night Run Companion</h2>
+              <div class="toggle-list">
+                <label class="toggle-row" for="toggle-wakelock">
+                  <span>Screen Wake Lock <small id="wakelock-status" class="mono-dim">Off</small></span>
+                  <input type="checkbox" id="toggle-wakelock" />
+                </label>
+                <label class="toggle-row" for="toggle-gps">
+                  <span>Live GPS &amp; Dark-Gap Radar <small id="gps-status" class="mono-dim">Off</small></span>
+                  <input type="checkbox" id="toggle-gps" />
+                </label>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2 class="section-label">Field Lamp Notes (Local)</h2>
+                <span id="flags-count-badge" class="mono-dim">0 saved</span>
+              </div>
+              <div class="action-row">
+                <button type="button" id="start-flag-mode-btn" class="btn-primary">
+                  + Flag Unlit / Broken Lamp
+                </button>
+                <button type="button" id="export-flags-btn" class="btn-secondary">
+                  Export GeoJSON
+                </button>
+              </div>
+              <ul id="flags-list" class="hazard-list"></ul>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2 class="section-label">Offline Corridor Pack</h2>
+                <span id="pwa-cache-status" class="status-pill">Checking…</span>
+              </div>
+              <dl id="corridor-stats" class="meta-grid"></dl>
+              <div class="action-row">
+                <button type="button" id="refresh-hko-btn" class="btn-secondary">Refresh Live HKO</button>
+                <button type="button" id="open-methodology-btn" class="btn-ghost">Scoring &amp; Data Sources</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Native Modal Dialog: Flag Broken / Unlit Lamp -->
+    <dialog id="flag-dialog" closedby="any" aria-labelledby="flag-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <h1 id="flag-dialog-title">Log Night Field Note</h1>
+          <button type="button" id="flag-close-x" class="icon-close-btn" aria-label="Close dialog">✕</button>
+        </div>
+        <form id="flag-form" method="dialog" class="dialog-form">
+          <p id="flag-coords-display" class="mono-dim"></p>
+          <div class="field-group">
+            <label for="flag-issue-type">Observation Type</label>
+            <select id="flag-issue-type" name="issueType" autofocus>
+              <option value="broken_lamp">Blown / Broken HyD Streetlamp</option>
+              <option value="unlit_gap">Pitch-Dark Unlit Stretch</option>
+              <option value="pavement_blocked">Blocked / Narrow Footpath</option>
+              <option value="actually_lit">Actually Well-Lit (Private / LCSD)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="flag-note">Runner Note (optional)</label>
+            <input
+              type="text"
+              id="flag-note"
+              name="note"
+              maxlength="120"
+              placeholder="e.g. Lamp FA5102 flickering near Sham Tseng bus bay"
+            />
+          </div>
+          <div class="dialog-actions">
+            <button type="submit" value="cancel" class="btn-ghost">Cancel</button>
+            <button type="submit" value="save" class="btn-primary">Save Field Note</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Data Provenance & Scoring Methodology -->
+    <dialog id="info-dialog" closedby="any" aria-labelledby="info-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <h1 id="info-dialog-title">Data Sources &amp; Safety Scoring</h1>
+          <button type="button" id="info-close-x" class="icon-close-btn" aria-label="Close dialog">✕</button>
+        </div>
+        <div class="dialog-body">
+          <p>
+            <strong>NightLoop HK</strong> pre-bakes Hong Kong government open spatial datasets into a compact offline-first pedestrian routing graph, paired with live Hong Kong Observatory telemetry.
+          </p>
+          <ul class="method-list">
+            <li>
+              <strong>Lighting Score (55%):</strong> Samples each CSDI footpath every 5 m against HyD Lamp Posts within 20 m, filtering out elevated expressway lamps (Tuen Mun Road, Ting Kau Bridge). Heavy penalty applied to consecutive unlit gaps &gt; 35 m. Curated LCSD waterfront overrides fill known HyD gaps (Tsuen Wan &amp; Tuen Mun Promenades).
+            </li>
+            <li>
+              <strong>Pavement Continuity (45%):</strong> Derived from LandsD CSDI 3D Pedestrian Network feature types (Footway 95, Promenade 90, Bridge/Subway 76, Crossing 70, Staircase 46) minus obstacle and steep-grade penalties.
+            </li>
+            <li>
+              <strong>Active Excavations (-25 pts):</strong> Intersected against HyD Issued Excavation Permits (<code>csdi:PLAN_PT</code>).
+            </li>
+            <li>
+              <strong>Night Thermal Comfort:</strong> Live HKO <code>rhrread</code> + <code>warnsum</code> feeds compute regional Dew Point across Tsuen Wan &amp; Tuen Mun stations.
+            </li>
+          </ul>
+          <p class="mono-dim">
+            Data attribution: Highways Department (HyD), Lands Department (CSDI 3D Pedestrian Network), Hong Kong Observatory (HKO). Map tiles © OpenStreetMap contributors &amp; CARTO.
+          </p>
+        </div>
+        <form method="dialog" class="dialog-actions">
+          <button type="submit" value="ok" class="btn-primary" autofocus>Got it</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
