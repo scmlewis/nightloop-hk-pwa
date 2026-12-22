@@ -37,7 +37,7 @@
             </div>
             <div>
               <h1 class="brand-title">NightLoop HK</h1>
-              <p class="brand-subtitle">Castle Peak Rd · Tsuen Wan ↔ Tuen Mun</p>
+              <p id="brand-subtitle" class="brand-subtitle">Castle Peak Rd · Tsuen Wan ↔ Tuen Mun</p>
             </div>
           </div>
 
@@ -68,6 +68,9 @@
           </div>
           <div class="legend-row">
             <span class="swatch swatch-exc"></span><span>HyD Excavation</span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-poi-mtr"></span><span>MTR / Toilet / Water</span>
           </div>
         </aside>
 
@@ -136,7 +139,15 @@
           <section id="view-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan">
             <div class="section-block">
               <div class="section-head">
-                <h2 class="section-label">Castle Peak Road Presets</h2>
+                <label for="corridor-select" class="section-label">HK Running Corridor</label>
+                <span id="corridor-load-status" class="mono-dim">4 corridors</span>
+              </div>
+              <select id="corridor-select" class="corridor-select" aria-label="Select Hong Kong running corridor"></select>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2 id="presets-heading" class="section-label">Corridor Presets</h2>
                 <button type="button" id="clear-route-btn" class="link-btn">Clear</button>
               </div>
               <div id="preset-grid" class="preset-grid"></div>
@@ -169,7 +180,7 @@
             <!-- Route Score & Breakdown -->
             <div id="route-report" class="report-block" aria-live="polite">
               <div class="empty-state">
-                <p>Select a Castle Peak Road preset or tap two points on the map to score a night run.</p>
+                <p>Select a preset or tap two points on the map to score a night run.</p>
               </div>
             </div>
           </section>
@@ -181,18 +192,18 @@
               <label for="gpx-file-input" id="gpx-dropzone" class="dropzone">
                 <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml" />
                 <span class="dropzone-title">Drop a <code>.gpx</code> file or tap to browse</span>
-                <span class="dropzone-sub">Processed 100% locally in a Web Worker against HyD lamp posts &amp; CSDI footpaths</span>
+                <span class="dropzone-sub">Processed 100% locally against HyD lamp posts &amp; CSDI footpaths</span>
               </label>
               <div class="action-row">
                 <button type="button" id="load-sample-gpx-btn" class="btn-secondary">
-                  Audit Sample Tsuen Wan → Sham Tseng GPX
+                  Audit Sample Corridor GPX
                 </button>
               </div>
             </div>
 
             <div id="audit-report" class="report-block" aria-live="polite">
               <div class="empty-state">
-                <p>Upload any GPX along Castle Peak Road to pinpoint every unlit gap &gt; 35 m, staircase, and active excavation before you lace up.</p>
+                <p>Upload any GPX inside the selected corridor to pinpoint every unlit gap &gt; 35 m, staircase, and active excavation before you lace up.</p>
               </div>
             </div>
           </section>
@@ -213,6 +224,10 @@
                 <label class="toggle-row" for="layer-excavations">
                   <span>HyD Issued Excavations</span>
                   <input type="checkbox" id="layer-excavations" checked />
+                </label>
+                <label class="toggle-row" for="layer-pois">
+                  <span>Bailout POIs (MTR, Toilets, Water) <small id="stat-pois-count" class="mono-dim"></small></span>
+                  <input type="checkbox" id="layer-pois" />
                 </label>
                 <label class="toggle-row" for="layer-expressway">
                   <span>Show Filtered Expressway Lamps</span>
@@ -329,7 +344,7 @@
             </li>
           </ul>
           <p class="mono-dim">
-            Data attribution: Highways Department (HyD), Lands Department (CSDI 3D Pedestrian Network), Hong Kong Observatory (HKO). Map tiles © OpenStreetMap contributors &amp; CARTO.
+            Data attribution: Highways Department (HyD), Lands Department (CSDI 3D Pedestrian Network), FEHD (Public Toilets), LCSD (Water Dispensers), Hong Kong Observatory (HKO). Map tiles © Esri, OSM contributors.
           </p>
         </div>
         <form method="dialog" class="dialog-actions">

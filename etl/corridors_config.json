@@ -1,0 +1,386 @@
+{
+  "corridors": [
+    {
+      "id": "castle-peak-rd",
+      "fileSlug": "castle-peak",
+      "name": "Castle Peak Road (Tsuen Wan ↔ Tuen Mun)",
+      "shortName": "Castle Peak Rd",
+      "region": "New Territories West",
+      "defaultCenter": [114.042, 22.371],
+      "defaultZoom": 12.6,
+      "hkoStations": ["Tsuen Wan Shing Mun Valley", "Tsuen Wan Ho Koon", "Tuen Mun", "Tsing Yi"],
+      "globalBbox": [22.355, 113.960, 22.399, 114.124],
+      "fetchBoxes": [
+        ["tsuen_wan_ting_kau", 22.362, 114.072, 22.378, 114.122],
+        ["ting_kau_tsing_lung_tau", 22.356, 114.035, 22.374, 114.076],
+        ["tsing_lung_tau_siu_lam", 22.356, 113.998, 22.375, 114.039],
+        ["gold_coast_tuen_mun", 22.368, 113.962, 22.398, 114.002]
+      ],
+      "expresswayKeywords": [
+        "TUEN MUN ROAD",
+        "TSING LONG HIGHWAY",
+        "TING KAU BRIDGE",
+        "LANTAU LINK",
+        "TSING MA",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "tw-sham-tseng",
+          "name": "Tsuen Wan → Sham Tseng",
+          "subtitle": "~6.5 km coastal tempo",
+          "waypoints": [
+            { "lon": 114.1101, "lat": 22.3688, "label": "Tsuen Wan West MTR" },
+            { "lon": 114.0752, "lat": 22.3684, "label": "Ting Kau" },
+            { "lon": 114.0601, "lat": 22.3668, "label": "Sham Tseng" }
+          ]
+        },
+        {
+          "id": "sham-tseng-gold-coast",
+          "name": "Sham Tseng → Gold Coast",
+          "subtitle": "~8.2 km mid-corridor",
+          "waypoints": [
+            { "lon": 114.0601, "lat": 22.3668, "label": "Sham Tseng" },
+            { "lon": 114.0457, "lat": 22.3638, "label": "Tsing Lung Tau" },
+            { "lon": 113.9923, "lat": 22.3725, "label": "Gold Coast" }
+          ]
+        },
+        {
+          "id": "full-castle-peak",
+          "name": "Tsuen Wan → Tuen Mun Full",
+          "subtitle": "~21 km long night run",
+          "waypoints": [
+            { "lon": 114.1101, "lat": 22.3688, "label": "Tsuen Wan West MTR" },
+            { "lon": 114.0601, "lat": 22.3668, "label": "Sham Tseng" },
+            { "lon": 113.9923, "lat": 22.3725, "label": "Gold Coast" },
+            { "lon": 113.9665, "lat": 22.3728, "label": "Tuen Mun Pier" }
+          ]
+        },
+        {
+          "id": "tuen-mun-waterfront-loop",
+          "name": "Gold Coast ↔ Tuen Mun Pier",
+          "subtitle": "~6.8 km LCSD waterfront",
+          "waypoints": [
+            { "lon": 113.9923, "lat": 22.3725, "label": "Gold Coast" },
+            { "lon": 113.9787, "lat": 22.3804, "label": "Sam Shing" },
+            { "lon": 113.9665, "lat": 22.3728, "label": "Tuen Mun Pier" },
+            { "lon": 113.9733, "lat": 22.3932, "label": "Tuen Mun Centre" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Tsuen Wan → Sham Tseng",
+        "points": [
+          [114.1101, 22.3688],
+          [114.1028, 22.3708],
+          [114.0938, 22.3715],
+          [114.0842, 22.3698],
+          [114.0752, 22.3684],
+          [114.0672, 22.3676],
+          [114.0601, 22.3668]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Tsuen Wan West MTR", "line": "Tuen Ma Line", "lon": 114.1101, "lat": 22.3688 },
+        { "name": "Tuen Mun MTR", "line": "Tuen Ma Line", "lon": 113.9733, "lat": 22.3951 },
+        { "name": "Tuen Mun Ferry Pier LR", "line": "Light Rail", "lon": 113.9665, "lat": 22.3722 },
+        { "name": "Sam Shing LR", "line": "Light Rail", "lon": 113.9787, "lat": 22.3804 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Tsuen Wan Waterfront Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.1155, 22.3665], [114.1112, 22.3688], [114.1072, 22.3702], [114.1028, 22.3708], [114.0985, 22.3712], [114.0938, 22.3715]]
+        },
+        {
+          "name": "Gold Coast Piazza & Waterfront Promenade",
+          "min_light_score": 86,
+          "coords": [[113.9942, 22.3718], [113.9912, 22.3736], [113.9885, 22.3748], [113.9860, 22.3752]]
+        },
+        {
+          "name": "Tuen Mun Promenade & Castle Peak Bay Waterfront (LCSD)",
+          "min_light_score": 88,
+          "coords": [[113.9775, 22.3788], [113.9742, 22.3758], [113.9708, 22.3728], [113.9675, 22.3726], [113.9652, 22.3742]]
+        },
+        {
+          "name": "Tuen Mun River Promenade (LCSD)",
+          "min_light_score": 86,
+          "coords": [[113.9688, 22.3745], [113.9698, 22.3805], [113.9712, 22.3865], [113.9722, 22.3932]]
+        }
+      ]
+    },
+    {
+      "id": "tolo-harbour",
+      "fileSlug": "tolo-harbour",
+      "name": "Tolo Harbour (Sha Tin ↔ Tai Po Waterfront)",
+      "shortName": "Tolo Harbour",
+      "region": "New Territories East",
+      "defaultCenter": [114.202, 22.418],
+      "defaultZoom": 12.6,
+      "hkoStations": ["Sha Tin", "Tai Po"],
+      "globalBbox": [22.378, 114.184, 22.456, 114.218],
+      "fetchBoxes": [
+        ["tolo_south_shatin", 22.378, 114.184, 22.418, 114.218],
+        ["tolo_north_taipo", 22.416, 114.184, 22.456, 114.218]
+      ],
+      "expresswayKeywords": [
+        "TOLO HIGHWAY",
+        "TATE'S CAIRN",
+        "TAI PO ROAD",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "shatin-science-park",
+          "name": "Sha Tin → Science Park",
+          "subtitle": "~6 km flat riverside",
+          "waypoints": [
+            { "lon": 114.1885, "lat": 22.3818, "label": "Sha Tin MTR" },
+            { "lon": 114.2035, "lat": 22.4002, "label": "Shek Mun River" },
+            { "lon": 114.2116, "lat": 22.4255, "label": "Science Park" }
+          ]
+        },
+        {
+          "id": "science-park-taipo",
+          "name": "Science Park → Tai Po Park",
+          "subtitle": "~5.8 km coastal loop",
+          "waypoints": [
+            { "lon": 114.2116, "lat": 22.4255, "label": "Science Park" },
+            { "lon": 114.2044, "lat": 22.4418, "label": "Pak Shek Kok" },
+            { "lon": 114.1862, "lat": 22.4508, "label": "Tai Po Waterfront" }
+          ]
+        },
+        {
+          "id": "full-tolo-harbour",
+          "name": "Sha Tin → Tai Po Full",
+          "subtitle": "~12 km classic run",
+          "waypoints": [
+            { "lon": 114.1885, "lat": 22.3818, "label": "Sha Tin MTR" },
+            { "lon": 114.2116, "lat": 22.4255, "label": "Science Park" },
+            { "lon": 114.1862, "lat": 22.4508, "label": "Tai Po Waterfront" }
+          ]
+        },
+        {
+          "id": "shing-mun-river-loop",
+          "name": "Shing Mun River Loop",
+          "subtitle": "~5.2 km lit bridges",
+          "waypoints": [
+            { "lon": 114.1885, "lat": 22.3818, "label": "Sha Tin MTR" },
+            { "lon": 114.1982, "lat": 22.3908, "label": "Lek Yuen Bridge" },
+            { "lon": 114.2048, "lat": 22.3885, "label": "Sha Tin Wai" },
+            { "lon": 114.1885, "lat": 22.3818, "label": "Sha Tin MTR" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Science Park → Tai Po Waterfront",
+        "points": [
+          [114.2116, 22.4255],
+          [114.2094, 22.4315],
+          [114.2044, 22.4418],
+          [114.1965, 22.4472],
+          [114.1862, 22.4508]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Sha Tin MTR", "line": "East Rail Line", "lon": 114.1872, "lat": 22.3829 },
+        { "name": "Fo Tan MTR", "line": "East Rail Line", "lon": 114.1983, "lat": 22.3953 },
+        { "name": "University MTR", "line": "East Rail Line", "lon": 114.2102, "lat": 22.4133 },
+        { "name": "Tai Po Market MTR", "line": "East Rail Line", "lon": 114.1704, "lat": 22.4446 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Shing Mun River Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.1895, 22.3812], [114.1955, 22.3878], [114.2032, 22.3982], [114.2092, 22.4095]]
+        },
+        {
+          "name": "Pak Shek Kok Waterfront Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.2132, 22.4165], [114.2122, 22.4252], [114.2082, 22.4342], [114.2005, 22.4448], [114.1905, 22.4495], [114.1852, 22.4512]]
+        }
+      ]
+    },
+    {
+      "id": "hk-island-harbourfront",
+      "fileSlug": "hk-island",
+      "name": "HK Island North Harbourfront",
+      "shortName": "HK Harbourfront",
+      "region": "Hong Kong Island",
+      "defaultCenter": [114.168, 22.286],
+      "defaultZoom": 13.0,
+      "hkoStations": ["Hong Kong Park", "Hong Kong Observatory", "Shau Kei Wan"],
+      "globalBbox": [22.278, 114.124, 22.296, 114.216],
+      "fetchBoxes": [
+        ["hk_west_central", 22.278, 114.124, 22.294, 114.172],
+        ["hk_east_quarrybay", 22.278, 114.170, 22.296, 114.216]
+      ],
+      "expresswayKeywords": [
+        "ISLAND EASTERN CORRIDOR",
+        "CENTRAL-WAN CHAI BYPASS",
+        "CONNAUGHT ROAD",
+        "GLOUCESTER ROAD FLYOVER",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "k-town-central",
+          "name": "Kennedy Town → Central",
+          "subtitle": "~4.5 km harbourfront",
+          "waypoints": [
+            { "lon": 114.1282, "lat": 22.2842, "label": "Kennedy Town" },
+            { "lon": 114.1422, "lat": 22.2896, "label": "Sun Yat Sen Park" },
+            { "lon": 114.1602, "lat": 22.2862, "label": "Central Pier" }
+          ]
+        },
+        {
+          "id": "central-quarry-bay",
+          "name": "Central → Quarry Bay",
+          "subtitle": "~5.8 km lit promenade",
+          "waypoints": [
+            { "lon": 114.1602, "lat": 22.2862, "label": "Central Pier" },
+            { "lon": 114.1815, "lat": 22.2835, "label": "Wan Chai Pier" },
+            { "lon": 114.2098, "lat": 22.2912, "label": "Quarry Bay Park" }
+          ]
+        },
+        {
+          "id": "full-harbourfront",
+          "name": "Kennedy Town → Quarry Bay",
+          "subtitle": "~10 km full harbour",
+          "waypoints": [
+            { "lon": 114.1282, "lat": 22.2842, "label": "Kennedy Town" },
+            { "lon": 114.1602, "lat": 22.2862, "label": "Central Pier" },
+            { "lon": 114.1815, "lat": 22.2835, "label": "Wan Chai Pier" },
+            { "lon": 114.2098, "lat": 22.2912, "label": "Quarry Bay Park" }
+          ]
+        },
+        {
+          "id": "east-coast-park-tempo",
+          "name": "Causeway Bay ↔ North Point",
+          "subtitle": "~4.2 km tempo out-back",
+          "waypoints": [
+            { "lon": 114.1862, "lat": 22.2838, "label": "Causeway Bay" },
+            { "lon": 114.1985, "lat": 22.2932, "label": "North Point Pier" },
+            { "lon": 114.1862, "lat": 22.2838, "label": "Causeway Bay" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Central → East Coast Park",
+        "points": [
+          [114.1602, 22.2862],
+          [114.1722, 22.2825],
+          [114.1815, 22.2835],
+          [114.1925, 22.2896],
+          [114.1985, 22.2932]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Kennedy Town MTR", "line": "Island Line", "lon": 114.1281, "lat": 22.2812 },
+        { "name": "Central / HK MTR", "line": "Island / TW Line", "lon": 114.1582, "lat": 22.2821 },
+        { "name": "Exhibition Centre MTR", "line": "East Rail Line", "lon": 114.1754, "lat": 22.2816 },
+        { "name": "Causeway Bay MTR", "line": "Island Line", "lon": 114.1851, "lat": 22.2804 },
+        { "name": "North Point MTR", "line": "Island / TKO Line", "lon": 114.2008, "lat": 22.2909 },
+        { "name": "Quarry Bay MTR", "line": "Island / TKO Line", "lon": 114.2096, "lat": 22.2878 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Belcher Bay to Sun Yat Sen Memorial Park Promenade",
+          "min_light_score": 90,
+          "coords": [[114.1275, 22.2846], [114.1355, 22.2882], [114.1422, 22.2896], [114.1522, 22.2884], [114.1602, 22.2862]]
+        },
+        {
+          "name": "Central & Wan Chai Harbourfront Promenade",
+          "min_light_score": 92,
+          "coords": [[114.1602, 22.2862], [114.1682, 22.2832], [114.1755, 22.2836], [114.1835, 22.2832], [114.1915, 22.2892]]
+        },
+        {
+          "name": "East Coast Park & North Point Promenade",
+          "min_light_score": 88,
+          "coords": [[114.1915, 22.2892], [114.1985, 22.2932], [114.2055, 22.2924], [114.2122, 22.2912]]
+        }
+      ]
+    },
+    {
+      "id": "tseung-kwan-o",
+      "fileSlug": "tseung-kwan-o",
+      "name": "Tseung Kwan O Promenade & Cross Bay Link",
+      "shortName": "Tseung Kwan O",
+      "region": "Kowloon East / Sai Kung",
+      "defaultCenter": [114.260, 22.303],
+      "defaultZoom": 13.5,
+      "hkoStations": ["Tseung Kwan O"],
+      "globalBbox": [22.288, 114.244, 22.318, 114.276],
+      "fetchBoxes": [
+        ["tko_full", 22.288, 114.244, 22.318, 114.276]
+      ],
+      "expresswayKeywords": [
+        "CROSS BAY LINK",
+        "TSEUNG KWAN O ROAD",
+        "WAN PO ROAD",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "tko-promenade-loop",
+          "name": "Tiu Keng Leng → Cross Bay",
+          "subtitle": "~4.5 km bridge & bay",
+          "waypoints": [
+            { "lon": 114.2525, "lat": 22.3046, "label": "Tiu Keng Leng" },
+            { "lon": 114.2605, "lat": 22.3032, "label": "TKO South Pier" },
+            { "lon": 114.2702, "lat": 22.2952, "label": "Lohas Park" }
+          ]
+        },
+        {
+          "id": "tko-full-bay",
+          "name": "TKO Bay Full Loop",
+          "subtitle": "~7.2 km waterfront",
+          "waypoints": [
+            { "lon": 114.2525, "lat": 22.3046, "label": "Tiu Keng Leng" },
+            { "lon": 114.2618, "lat": 22.3065, "label": "TKO MTR" },
+            { "lon": 114.2702, "lat": 22.2952, "label": "Lohas Park" },
+            { "lon": 114.2525, "lat": 22.3046, "label": "Tiu Keng Leng" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: TKO Promenade Out-and-Back",
+        "points": [
+          [114.2525, 22.3046],
+          [114.2575, 22.3035],
+          [114.2625, 22.3026],
+          [114.2682, 22.2975],
+          [114.2702, 22.2952]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Tiu Keng Leng MTR", "line": "TKO / Kwun Tong Line", "lon": 114.2526, "lat": 22.3044 },
+        { "name": "Tseung Kwan O MTR", "line": "TKO Line", "lon": 114.2601, "lat": 22.3075 },
+        { "name": "LOHAS Park MTR", "line": "TKO Line", "lon": 114.2688, "lat": 22.2959 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Tseung Kwan O Waterfront Promenade (LCSD)",
+          "min_light_score": 90,
+          "coords": [[114.2485, 22.3032], [114.2545, 22.3028], [114.2605, 22.3032], [114.2665, 22.3018], [114.2702, 22.2958]]
+        }
+      ]
+    }
+  ]
+}

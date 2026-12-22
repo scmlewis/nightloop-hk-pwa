@@ -34,6 +34,38 @@ export interface CorridorMeta {
   lcsdOverrideSegments: number;
   lampPostCount: number;
   expresswayLampsFiltered: number;
+  bailoutPoiCount?: number;
+}
+
+export interface CorridorManifestEntry {
+  id: string;
+  fileSlug: string;
+  name: string;
+  shortName: string;
+  region: string;
+  defaultCenter: [number, number];
+  defaultZoom: number;
+  hkoStations: string[];
+  graphUrl: string;
+  lampsUrl: string;
+  excavationsUrl: string;
+  poisUrl: string;
+  presets: PresetRoute[];
+  sampleGpx: {
+    title: string;
+    points: [number, number][];
+  };
+  stats: {
+    totalFootpathKm: number;
+    wellLitPct: number;
+    lampPostCount: number;
+    bailoutPoiCount: number;
+  };
+}
+
+export interface CorridorsManifest {
+  generatedAt: string;
+  corridors: CorridorManifestEntry[];
 }
 
 export interface CorridorGraphPayload {

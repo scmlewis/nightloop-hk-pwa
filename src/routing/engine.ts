@@ -7,20 +7,9 @@ import type {
   ScoredSegmentFeature,
 } from '../types';
 
-const LAT0 = 22.375;
-const LON0 = 114.045;
+const DEFAULT_LAT0 = 22.34;
+const DEFAULT_LON0 = 114.13;
 const M_PER_DEG_LAT = 110735.0;
-const M_PER_DEG_LON = 111320.0 * Math.cos((LAT0 * Math.PI) / 180);
-
-function toXY(lon: number, lat: number): [number, number] {
-  return [(lon - LON0) * M_PER_DEG_LON, (lat - LAT0) * M_PER_DEG_LAT];
-}
-
-function distMeters(lon1: number, lat1: number, lon2: number, lat2: number): number {
-  const [x1, y1] = toXY(lon1, lat1);
-  const [x2, y2] = toXY(lon2, lat2);
-  return Math.hypot(x2 - x1, y2 - y1);
-}
 
 interface AdjEntry {
   to: number;
@@ -75,9 +64,22 @@ const CELL_M = 80;
 
 export class CorridorRoutingEngine {
   private graph: CorridorGraphPayload | null = null;
+  private lat0 = DEFAULT_LAT0;
+  private lon0 = DEFAULT_LON0;
+  private mPerDegLon = 111320.0 * Math.cos((DEFAULT_LAT0 * Math.PI) / 180);
   private nodeXY: Float32Array = new Float32Array(0);
   private adj: AdjEntry[][] = [];
   private nodeGrid = new Map<string, number[]>();
+
+  private toXY(lon: number, lat: number): [number, number] {
+    return [(lon - this.lon0) * this.mPerDegLon, (lat - this.lat0) * M_PER_DEG_LAT];
+  }
+
+  private distMeters(lon1: number, lat1: number, lon2: number, lat2: number): number {
+    const [x1, y1] = this.toXY(lon1, lat1);
+    const [x2, y2] = this.toXY(lon2, lat2);
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
 
   private cellKey(cx: number, cy: number): string {
     return `${cx},${cy}`;
@@ -85,6 +87,13 @@ export class CorridorRoutingEngine {
 
   loadPayload(payload: CorridorGraphPayload): void {
     this.graph = payload;
+    const bbox = payload.meta?.bbox;
+    if (bbox && bbox.length === 4) {
+      this.lon0 = (bbox[0] + bbox[2]) / 2;
+      this.lat0 = (bbox[1] + bbox[3]) / 2;
+      this.mPerDegLon = 111320.0 * Math.cos((this.lat0 * Math.PI) / 180);
+    }
+
     const nCount = payload.nodes.length;
     this.nodeXY = new Float32Array(nCount * 2);
     this.adj = Array.from({ length: nCount }, () => []);
@@ -92,7 +101,7 @@ export class CorridorRoutingEngine {
 
     for (let i = 0; i < nCount; i++) {
       const [lon, lat] = payload.nodes[i];
-      const [x, y] = toXY(lon, lat);
+      const [x, y] = this.toXY(lon, lat);
       this.nodeXY[i * 2] = x;
       this.nodeXY[i * 2 + 1] = y;
       const key = this.cellKey(Math.floor(x / CELL_M), Math.floor(y / CELL_M));
@@ -119,7 +128,7 @@ export class CorridorRoutingEngine {
     maxRadiusM = 600
   ): { node: number; distM: number } | null {
     if (!this.graph) return null;
-    const [qx, qy] = toXY(lon, lat);
+    const [qx, qy] = this.toXY(lon, lat);
     const baseCx = Math.floor(qx / CELL_M);
     const baseCy = Math.floor(qy / CELL_M);
     const maxRing = Math.ceil(maxRadiusM / CELL_M);
@@ -437,7 +446,7 @@ export class CorridorRoutingEngine {
     const sampled: [number, number][] = [points[0]];
     let accum = 0;
     for (let i = 1; i < points.length; i++) {
-      accum += distMeters(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
+      accum += this.distMeters(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]);
       if (accum >= 45 || i === points.length - 1) {
         sampled.push(points[i]);
         accum = 0;

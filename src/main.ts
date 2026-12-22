@@ -6,7 +6,9 @@ import { fetchHkoNightConditions, getInstantCachedHko } from './services/hko';
 import { buildGpxExport, parseGpxXml, triggerFileDownload } from './services/gpx';
 import type {
   CorridorGraphPayload,
+  CorridorManifestEntry,
   CorridorMeta,
+  CorridorsManifest,
   FieldFlag,
   HkoNightConditions,
   PresetRoute,
@@ -153,6 +155,9 @@ function callWorker<T>(payload: Record<string, unknown>): Promise<T> {
 }
 
 // --- Application State ---
+let corridorsList: CorridorManifestEntry[] = [];
+let activeCorridor: CorridorManifestEntry | null = null;
+let presetRoutes: PresetRoute[] = [...PRESET_ROUTES];
 let activeTab: 'plan' | 'audit' | 'field' = 'plan';
 let selectedPresetId: string | null = 'tw-sham-tseng';
 let waypoints: RouteWaypoint[] = [...PRESET_ROUTES[0].waypoints];
@@ -167,6 +172,10 @@ let gpsWatchId: number | null = null;
 let lastGpsCheckAt = 0;
 
 // --- DOM References ---
+const elBrandSubtitle = document.getElementById('brand-subtitle')!;
+const elCorridorSelect = document.getElementById('corridor-select') as HTMLSelectElement;
+const elCorridorLoadStatus = document.getElementById('corridor-load-status')!;
+const elPresetsHeading = document.getElementById('presets-heading')!;
 const elHkoBar = document.getElementById('hko-bar')!;
 const elHkoWarningStrip = document.getElementById('hko-warning-strip')!;
 const elGpsBanner = document.getElementById('gps-alert-banner')!;
@@ -187,6 +196,7 @@ const elLoadSampleGpxBtn = document.getElementById('load-sample-gpx-btn')!;
 const elLayerLamps = document.getElementById('layer-lamps') as HTMLInputElement;
 const elLayerDarkGaps = document.getElementById('layer-dark-gaps') as HTMLInputElement;
 const elLayerExcavations = document.getElementById('layer-excavations') as HTMLInputElement;
+const elLayerPois = document.getElementById('layer-pois') as HTMLInputElement;
 const elLayerExpressway = document.getElementById('layer-expressway') as HTMLInputElement;
 const elToggleWakeLock = document.getElementById('toggle-wakelock') as HTMLInputElement;
 const elWakeLockStatus = document.getElementById('wakelock-status')!;
@@ -199,6 +209,7 @@ const elFlagsCountBadge = document.getElementById('flags-count-badge')!;
 const elCorridorStats = document.getElementById('corridor-stats')!;
 const elPwaCacheStatus = document.getElementById('pwa-cache-status')!;
 const elStatLampsCount = document.getElementById('stat-lamps-count')!;
+const elStatPoisCount = document.getElementById('stat-pois-count')!;
 const elRefreshHkoBtn = document.getElementById('refresh-hko-btn')!;
 const elOpenMethodBtn = document.getElementById('open-methodology-btn')!;
 const elFlagDialog = document.getElementById('flag-dialog') as HTMLDialogElement;
@@ -299,7 +310,7 @@ function switchTab(tab: 'plan' | 'audit' | 'field'): void {
 // --- Presets & Waypoints UI ---
 function renderPresets(): void {
   elPresetGrid.innerHTML = '';
-  for (const preset of PRESET_ROUTES) {
+  for (const preset of presetRoutes) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `preset-btn${selectedPresetId === preset.id ? ' is-selected' : ''}`;
@@ -538,7 +549,8 @@ async function recomputePlannedRoute(fitBounds: boolean): Promise<void> {
   elRouteReport.innerHTML = `<div class="empty-state"><p class="mono-dim">Routing along CSDI footpaths &amp; HyD lamp posts…</p></div>`;
   try {
     const presetTitle =
-      PRESET_ROUTES.find((p) => p.id === selectedPresetId)?.name ?? 'Custom Castle Peak Night Run';
+      presetRoutes.find((p) => p.id === selectedPresetId)?.name ??
+      `Custom ${activeCorridor?.shortName ?? 'HK'} Night Run`;
     const { analysis } = await callWorker<{ analysis: RouteAnalysisResult }>({
       type: 'route',
       waypoints,
@@ -620,12 +632,13 @@ async function refreshHko(showSpinner = true): Promise<void> {
   if (showSpinner) {
     elHkoBar.innerHTML = `<span class="mono-dim">Refreshing HKO…</span>`;
   }
+  const stations = activeCorridor?.hkoStations;
   try {
-    const hko = await fetchHkoNightConditions();
+    const hko = await fetchHkoNightConditions(stations);
     renderHkoConditions(hko);
   } catch (err) {
     console.error('[NightLoop HKO] Failed:', err);
-    renderHkoConditions(getInstantCachedHko());
+    renderHkoConditions(getInstantCachedHko(stations));
   }
 }
 
@@ -769,19 +782,93 @@ function setGpsRadar(enable: boolean): void {
 // --- Render Corridor ETL Metadata ---
 function renderCorridorMeta(meta: CorridorMeta): void {
   elStatLampsCount.textContent = `(${meta.lampPostCount.toLocaleString()})`;
+  const poiCount = meta.bailoutPoiCount ?? 0;
+  elStatPoisCount.textContent = poiCount > 0 ? `(${poiCount})` : '';
   elCorridorStats.innerHTML = `
     <div class="meta-item"><dt>Pedestrian Network</dt><dd>${meta.totalFootpathKm} km</dd></div>
     <div class="meta-item"><dt>HyD Lamp Posts</dt><dd>${meta.lampPostCount.toLocaleString()}</dd></div>
     <div class="meta-item"><dt>Expressway Filtered</dt><dd>${meta.expresswayLampsFiltered.toLocaleString()}</dd></div>
     <div class="meta-item"><dt>Dark Gaps (&gt;35m)</dt><dd>${meta.darkGapSegments.toLocaleString()}</dd></div>
     <div class="meta-item"><dt>LCSD Overrides</dt><dd>${meta.lcsdOverrideSegments}</dd></div>
-    <div class="meta-item"><dt>Active Excavations</dt><dd>${meta.activeExcavationSegments} segs</dd></div>
+    <div class="meta-item"><dt>Bailout POIs</dt><dd>${poiCount}</dd></div>
   `;
+}
+
+// --- Multi-Corridor Loader ---
+function renderCorridorSelect(): void {
+  elCorridorSelect.innerHTML = '';
+  for (const c of corridorsList) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.shortName} · ${c.region} (${c.stats.totalFootpathKm} km)`;
+    if (activeCorridor?.id === c.id) opt.selected = true;
+    elCorridorSelect.appendChild(opt);
+  }
+}
+
+async function loadCorridor(entry: CorridorManifestEntry): Promise<void> {
+  activeCorridor = entry;
+  elBrandSubtitle.textContent = entry.name;
+  elPresetsHeading.textContent = `${entry.shortName} Presets`;
+  elCorridorLoadStatus.textContent = 'Loading…';
+  elLoadSampleGpxBtn.textContent = `Audit ${entry.sampleGpx.title.replace(/^Sample GPX:\s*/i, '')}`;
+
+  presetRoutes = [...entry.presets];
+  selectedPresetId = presetRoutes[0]?.id ?? null;
+  waypoints = presetRoutes[0] ? [...presetRoutes[0].waypoints] : [];
+  currentAuditResult = null;
+  elAuditReport.innerHTML = `<div class="empty-state"><p>Upload any GPX inside ${entry.shortName} to pinpoint every unlit gap &gt; 35 m, staircase, and active excavation before you lace up.</p></div>`;
+  renderPresets();
+  renderWaypoints();
+
+  // Immediately refresh HKO pill using this corridor's nearest stations
+  renderHkoConditions(getInstantCachedHko(entry.hkoStations));
+  void refreshHko(false);
+
+  mapCtrl.setView(entry.defaultCenter, entry.defaultZoom);
+
+  try {
+    const graphUrl = new URL(entry.graphUrl, document.baseURI).href;
+    const [workerInit, lampsData, excData, poisData] = await Promise.all([
+      callWorker<{ meta: CorridorMeta; darkGapsGeoJSON: GeoJSON.FeatureCollection }>({
+        type: 'init',
+        graphUrl,
+      }),
+      fetch(new URL(entry.lampsUrl, document.baseURI)).then((r) => r.json()),
+      fetch(new URL(entry.excavationsUrl, document.baseURI)).then((r) => r.json()),
+      fetch(new URL(entry.poisUrl, document.baseURI))
+        .then((r) => r.json())
+        .catch(() => ({ type: 'FeatureCollection', features: [] })),
+    ]);
+
+    renderCorridorMeta(workerInit.meta);
+    await Promise.all([
+      mapCtrl.setLampData(lampsData),
+      mapCtrl.setCorridorDarkGaps(workerInit.darkGapsGeoJSON),
+      mapCtrl.setExcavations(excData),
+      mapCtrl.setPois(poisData),
+      mapCtrl.setFieldFlags(fieldFlags),
+    ]);
+
+    elCorridorLoadStatus.textContent = `${entry.stats.totalFootpathKm} km · ${entry.stats.bailoutPoiCount} POIs`;
+    await recomputePlannedRoute(true);
+  } catch (err) {
+    console.error('[NightLoop] Corridor load failed:', err);
+    elCorridorLoadStatus.textContent = 'Load failed';
+    elRouteReport.innerHTML = `<div class="empty-state"><p style="color:#FDA4AF">Could not load ${entry.shortName}: ${
+      err instanceof Error ? err.message : String(err)
+    }</p></div>`;
+  }
 }
 
 // --- Event Wiring ---
 function bindEvents(): void {
   setupDialogFallbacks();
+
+  elCorridorSelect.addEventListener('change', () => {
+    const next = corridorsList.find((c) => c.id === elCorridorSelect.value);
+    if (next) void loadCorridor(next);
+  });
 
   document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -835,8 +922,12 @@ function bindEvents(): void {
     if (f) void handleGpxFile(f);
   });
 
-  // Sample GPX Audit (coastal Tsuen Wan West -> Ting Kau -> Sham Tseng track)
+  // Sample GPX Audit (uses active corridor's sample coastal track)
   elLoadSampleGpxBtn.addEventListener('click', async () => {
+    if (activeCorridor?.sampleGpx) {
+      await runGpxAudit(activeCorridor.sampleGpx.points, activeCorridor.sampleGpx.title);
+      return;
+    }
     const sampleTrack: [number, number][] = [
       [114.1101, 22.3688],
       [114.1028, 22.3708],
@@ -855,12 +946,14 @@ function bindEvents(): void {
       lamps: elLayerLamps.checked,
       darkGaps: elLayerDarkGaps.checked,
       excavations: elLayerExcavations.checked,
+      pois: elLayerPois.checked,
       expresswayLamps: elLayerExpressway.checked,
     });
   };
   elLayerLamps.addEventListener('change', syncOverlays);
   elLayerDarkGaps.addEventListener('change', syncOverlays);
   elLayerExcavations.addEventListener('change', syncOverlays);
+  elLayerPois.addEventListener('change', syncOverlays);
   elLayerExpressway.addEventListener('change', syncOverlays);
 
   // Wake Lock & GPS
@@ -952,40 +1045,56 @@ async function boot(): Promise<void> {
   bindEvents();
   initPwa();
 
-  // Upgrade HKO to live data in background
-  void refreshHko(false);
-
   try {
-    // Parallel load: corridor graph, HyD lamps overlay, and Excavations overlay
-    const graphUrl = new URL('./data/corridor-castle-peak.graph.json', document.baseURI).href;
-
-    const [workerInit, lampsData, excData] = await Promise.all([
-      callWorker<{ meta: CorridorMeta; darkGapsGeoJSON: GeoJSON.FeatureCollection }>({
-        type: 'init',
-        graphUrl,
-      }),
-      fetch(new URL('./data/lamps-castle-peak.json', document.baseURI)).then((r) => r.json()),
-      fetch(new URL('./data/excavations-castle-peak.geojson', document.baseURI)).then((r) =>
-        r.json()
-      ),
-    ]);
-
-    renderCorridorMeta(workerInit.meta);
-    await Promise.all([
-      mapCtrl.setLampData(lampsData),
-      mapCtrl.setCorridorDarkGaps(workerInit.darkGapsGeoJSON),
-      mapCtrl.setExcavations(excData),
-      mapCtrl.setFieldFlags(fieldFlags),
-    ]);
-
-    // Run initial Castle Peak Road preset immediately so map comes alive
-    await recomputePlannedRoute(true);
+    const manifestRes = await fetch(new URL('./data/corridors.json', document.baseURI));
+    if (manifestRes.ok) {
+      const manifest = (await manifestRes.json()) as CorridorsManifest;
+      corridorsList = manifest.corridors ?? [];
+      renderCorridorSelect();
+      const initial = corridorsList[0];
+      if (initial) {
+        await loadCorridor(initial);
+        return;
+      }
+    }
   } catch (err) {
-    console.error('[NightLoop Boot] Data load failed:', err);
-    elRouteReport.innerHTML = `<div class="empty-state"><p style="color:#FDA4AF">Could not load corridor data: ${
-      err instanceof Error ? err.message : String(err)
-    }</p></div>`;
+    console.warn('[NightLoop] Could not load corridors.json, falling back to Castle Peak Rd:', err);
   }
+
+  // Fallback single-corridor load if manifest missing
+  await loadCorridor({
+    id: 'castle-peak-rd',
+    fileSlug: 'castle-peak',
+    name: 'Castle Peak Road (Tsuen Wan ↔ Tuen Mun)',
+    shortName: 'Castle Peak Rd',
+    region: 'New Territories West',
+    defaultCenter: [114.042, 22.371],
+    defaultZoom: 12.6,
+    hkoStations: ['Tsuen Wan Shing Mun Valley', 'Tsuen Wan Ho Koon', 'Tuen Mun'],
+    graphUrl: './data/corridor-castle-peak.graph.json',
+    lampsUrl: './data/lamps-castle-peak.json',
+    excavationsUrl: './data/excavations-castle-peak.geojson',
+    poisUrl: './data/pois-castle-peak.geojson',
+    presets: PRESET_ROUTES,
+    sampleGpx: {
+      title: 'Sample GPX: Tsuen Wan → Sham Tseng',
+      points: [
+        [114.1101, 22.3688],
+        [114.1028, 22.3708],
+        [114.0938, 22.3715],
+        [114.0842, 22.3698],
+        [114.0752, 22.3684],
+        [114.0672, 22.3676],
+        [114.0601, 22.3668],
+      ],
+    },
+    stats: {
+      totalFootpathKm: 482.2,
+      wellLitPct: 59.8,
+      lampPostCount: 9149,
+      bailoutPoiCount: 161,
+    },
+  });
 }
 
 void boot();

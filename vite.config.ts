@@ -159,9 +159,11 @@ export default defineConfig({
       includeAssets: [
         'icons/icon.svg',
         'icons/icon-maskable.svg',
+        'data/corridors.json',
         'data/corridor-castle-peak.graph.json',
         'data/lamps-castle-peak.json',
         'data/excavations-castle-peak.geojson',
+        'data/pois-castle-peak.geojson',
         'data/hko-fallback.json',
       ],
       manifest: {
@@ -191,9 +193,23 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,json,geojson}'],
+        globPatterns: ['**/*.{js,css,html,svg}'],
         navigateFallbackDenylist: [/^\/__hko/, /^\/__tiles/],
         runtimeCaching: [
+          {
+            urlPattern: /\/data\/(corridor|lamps|excavations|pois)-.*\.(json|geojson)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'nightloop-corridors-cache',
+              expiration: {
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 14,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern:
               /(\/__tiles\/|https:\/\/services\.arcgisonline\.com\/arcgis\/rest\/services\/Canvas\/)/i,

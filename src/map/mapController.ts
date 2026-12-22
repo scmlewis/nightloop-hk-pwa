@@ -5,6 +5,7 @@ export interface MapOverlayVisibility {
   darkGaps: boolean;
   excavations: boolean;
   expresswayLamps: boolean;
+  pois: boolean;
 }
 
 const EMPTY_FC: GeoJSON.FeatureCollection = {
@@ -69,6 +70,7 @@ export class NightMapController {
   private lamps: [number, number, string, number][] = [];
   private darkGaps: GeoJSON.FeatureCollection = EMPTY_FC;
   private excavations: GeoJSON.FeatureCollection = EMPTY_FC;
+  private pois: GeoJSON.FeatureCollection = EMPTY_FC;
   private analysis: RouteAnalysisResult | null = null;
   private waypoints: RouteWaypoint[] = [];
   private flags: FieldFlag[] = [];
@@ -77,6 +79,7 @@ export class NightMapController {
     darkGaps: true,
     excavations: true,
     expresswayLamps: false,
+    pois: false,
   };
   private gps: [number, number] | null = null;
   private hitTargets: HitTarget[] = [];
@@ -572,6 +575,62 @@ export class NightMapController {
       }
     }
 
+    // 5b. Bailout POIs (MTR, FEHD Public Toilets, LCSD Water Dispensers)
+    if (this.vis.pois && this.pois.features.length > 0) {
+      for (const f of this.pois.features) {
+        if (f.geometry.type !== 'Point') continue;
+        const [lon, lat] = f.geometry.coordinates;
+        const [sx, sy] = this.lngLatToScreen(lon, lat);
+        if (sx < -16 || sy < -16 || sx > w + 16 || sy > h + 16) continue;
+        const p = (f.properties ?? {}) as { kind?: string; name?: string; detail?: string; is24h?: boolean };
+        const kind = p.kind || 'toilet';
+
+        if (kind === 'mtr') {
+          ctx.fillStyle = '#A78BFA';
+          ctx.strokeStyle = '#0B0E12';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(sx - 7, sy - 7, 14, 14, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0B0E12';
+          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('M', sx, sy + 0.5);
+        } else if (kind === 'water') {
+          ctx.fillStyle = '#38BDF8';
+          ctx.strokeStyle = '#0B0E12';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#34D399';
+          ctx.strokeStyle = '#0B0E12';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const badge =
+          kind === 'mtr' ? 'MTR Bailout' : kind === 'water' ? 'LCSD Water' : 'FEHD Toilet';
+        this.hitTargets.push({
+          x: sx,
+          y: sy,
+          lon,
+          lat,
+          html:
+            `<strong>${badge}${p.is24h ? ' · 24h' : ''}</strong><br/>` +
+            `<span>${p.name || ''}</span><br/>` +
+            `<span style="color:#9AA7B8;font-size:11px">${p.detail || ''}</span>`,
+        });
+      }
+    }
+
     // 6. Route Dark-Gap & Excavation Hazard Markers
     if (this.analysis) {
       for (const hz of this.analysis.hazards) {
@@ -672,6 +731,18 @@ export class NightMapController {
 
   async setExcavations(fc: GeoJSON.FeatureCollection): Promise<void> {
     this.excavations = fc;
+    this.requestRender();
+  }
+
+  async setPois(fc: GeoJSON.FeatureCollection): Promise<void> {
+    this.pois = fc;
+    this.requestRender();
+  }
+
+  setView(center: [number, number], zoom: number): void {
+    this.center = center;
+    this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
+    this.hidePopup();
     this.requestRender();
   }
 

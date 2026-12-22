@@ -50,14 +50,17 @@ type RawWarnsum = Record<string, { name?: string; code?: string; actionCode?: st
 function parseHkoPayloads(
   rhrread: RawRhrread,
   warnsum: RawWarnsum,
-  source: 'live' | 'offline-snapshot'
+  source: 'live' | 'offline-snapshot',
+  preferredStations?: string[]
 ): HkoNightConditions {
+  const stationList =
+    preferredStations && preferredStations.length > 0 ? preferredStations : CORRIDOR_STATIONS;
   const tempRows = Array.isArray(rhrread?.temperature?.data) ? rhrread.temperature.data : [];
-  const corridorTemps = CORRIDOR_STATIONS.map((name) =>
-    tempRows.find((r) => r.place?.toLowerCase() === name.toLowerCase())
-  ).filter((x): x is { place: string; value: number } => Boolean(x));
+  const corridorTemps = stationList
+    .map((name) => tempRows.find((r) => r.place?.toLowerCase() === name.toLowerCase()))
+    .filter((x): x is { place: string; value: number } => Boolean(x));
 
-  const primary = corridorTemps[0] ?? tempRows[0] ?? { place: 'Tsuen Wan', value: 22 };
+  const primary = corridorTemps[0] ?? tempRows[0] ?? { place: 'Hong Kong', value: 22 };
   const rhRow = Array.isArray(rhrread?.humidity?.data) ? rhrread.humidity.data[0] : undefined;
   const humidityPct = typeof rhRow?.value === 'number' ? rhRow.value : 78;
   const dewPointC = computeDewPoint(primary.value, humidityPct);
@@ -147,16 +150,18 @@ function loadLastLive(): { rhrread: RawRhrread; warnsum: RawWarnsum } | null {
   return null;
 }
 
-export function getInstantCachedHko(): HkoNightConditions {
+export function getInstantCachedHko(preferredStations?: string[]): HkoNightConditions {
   const cached = loadLastLive();
   if (cached) {
-    return parseHkoPayloads(cached.rhrread, cached.warnsum, 'offline-snapshot');
+    return parseHkoPayloads(cached.rhrread, cached.warnsum, 'offline-snapshot', preferredStations);
   }
   const snap = bundledSnapshot as unknown as { rhrread: RawRhrread; warnsum?: RawWarnsum };
-  return parseHkoPayloads(snap.rhrread, snap.warnsum ?? {}, 'offline-snapshot');
+  return parseHkoPayloads(snap.rhrread, snap.warnsum ?? {}, 'offline-snapshot', preferredStations);
 }
 
-export async function fetchHkoNightConditions(): Promise<HkoNightConditions> {
+export async function fetchHkoNightConditions(
+  preferredStations?: string[]
+): Promise<HkoNightConditions> {
   const attempts = [
     { name: 'direct-hko', rhr: DIRECT_RHRREAD, warn: DIRECT_WARNSUM, timeout: 6000 },
     { name: 'local-relay', rhr: PROXY_RHRREAD, warn: PROXY_WARNSUM, timeout: 5000 },
@@ -170,11 +175,11 @@ export async function fetchHkoNightConditions(): Promise<HkoNightConditions> {
         attempt.timeout
       );
       saveLastLive(rhrread, warnsum);
-      return parseHkoPayloads(rhrread, warnsum, 'live');
+      return parseHkoPayloads(rhrread, warnsum, 'live', preferredStations);
     } catch (err) {
       console.warn(`[NightLoop HKO] ${attempt.name} failed:`, err);
     }
   }
 
-  return getInstantCachedHko();
+  return getInstantCachedHko(preferredStations);
 }
