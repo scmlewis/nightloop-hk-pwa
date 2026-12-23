@@ -484,6 +484,395 @@
           "coords": [[114.2122, 22.3065], [114.2082, 22.3118], [114.2135, 22.3155], [114.2188, 22.3132], [114.2238, 22.3085]]
         }
       ]
+    },
+    {
+      "id": "hk-island-east",
+      "fileSlug": "hk-east",
+      "name": "HK Island East (Quarry Bay ↔ Shau Kei Wan ↔ Siu Sai Wan)",
+      "shortName": "HK Island East",
+      "region": "Hong Kong Island",
+      "defaultCenter": [114.231, 22.278],
+      "defaultZoom": 13.0,
+      "hkoStations": ["Shau Kei Wan", "Hong Kong Observatory"],
+      "globalBbox": [22.262, 114.212, 22.294, 114.254],
+      "fetchBoxes": [
+        ["hk_east_full", 22.262, 114.212, 22.294, 114.254]
+      ],
+      "expresswayKeywords": [
+        "ISLAND EASTERN CORRIDOR",
+        "EASTERN HARBOUR CROSSING",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "qb-skw-aldrich",
+          "name": "Quarry Bay → Shau Kei Wan",
+          "subtitle": "~4.0 km waterfront",
+          "waypoints": [
+            { "lon": 114.2145, "lat": 22.2886, "label": "Quarry Bay Park" },
+            { "lon": 114.2228, "lat": 22.2846, "label": "Aldrich Bay" },
+            { "lon": 114.2305, "lat": 22.2798, "label": "Shau Kei Wan MTR" }
+          ]
+        },
+        {
+          "id": "skw-ssw",
+          "name": "Shau Kei Wan → Siu Sai Wan",
+          "subtitle": "~4.5 km Chai Wan loop",
+          "waypoints": [
+            { "lon": 114.2305, "lat": 22.2798, "label": "Shau Kei Wan MTR" },
+            { "lon": 114.2372, "lat": 22.2648, "label": "Chai Wan MTR" },
+            { "lon": 114.2508, "lat": 22.2642, "label": "Siu Sai Wan Promenade" }
+          ]
+        },
+        {
+          "id": "qb-ssw-full",
+          "name": "Quarry Bay → Siu Sai Wan",
+          "subtitle": "~8.2 km East Island",
+          "waypoints": [
+            { "lon": 114.2145, "lat": 22.2886, "label": "Quarry Bay Park" },
+            { "lon": 114.2268, "lat": 22.2825, "label": "Aldrich Bay" },
+            { "lon": 114.2508, "lat": 22.2642, "label": "Siu Sai Wan Promenade" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Quarry Bay → Shau Kei Wan",
+        "points": [
+          [114.2145, 22.2886],
+          [114.2195, 22.2862],
+          [114.2228, 22.2846],
+          [114.2268, 22.2825],
+          [114.2305, 22.2798]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Tai Koo MTR", "line": "Island Line", "lon": 114.2165, "lat": 22.2846 },
+        { "name": "Sai Wan Ho MTR", "line": "Island Line", "lon": 114.2221, "lat": 22.2819 },
+        { "name": "Shau Kei Wan MTR", "line": "Island Line", "lon": 114.2305, "lat": 22.2798 },
+        { "name": "Chai Wan MTR", "line": "Island Line", "lon": 114.2372, "lat": 22.2648 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Quarry Bay & Aldrich Bay Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.2132, 22.2902], [114.2185, 22.2872], [114.2228, 22.2846], [114.2275, 22.2822]]
+        },
+        {
+          "name": "Siu Sai Wan Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.2485, 22.2672], [114.2508, 22.2642], [114.2512, 22.2612]]
+        }
+      ]
+    },
+    {
+      "id": "hk-island-south",
+      "fileSlug": "hk-south",
+      "name": "HK Island South (Cyberport ↔ Aberdeen ↔ Repulse Bay)",
+      "shortName": "HK Island South",
+      "region": "Hong Kong Island",
+      "defaultCenter": [114.160, 22.248],
+      "defaultZoom": 12.8,
+      "hkoStations": ["Wong Chuk Hang", "Stanley"],
+      "globalBbox": [22.234, 114.128, 22.266, 114.202],
+      "fetchBoxes": [
+        ["hk_south_full", 22.234, 114.128, 22.266, 114.202]
+      ],
+      "expresswayKeywords": [
+        "ABERDEEN TUNNEL",
+        "WONG CHUK HANG ROAD FLYOVER",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "aberdeen-ap-lei-chau",
+          "name": "Aberdeen ↔ Ap Lei Chau",
+          "subtitle": "~4.0 km harbour loop",
+          "waypoints": [
+            { "lon": 114.1552, "lat": 22.2478, "label": "Aberdeen Promenade" },
+            { "lon": 114.1558, "lat": 22.2442, "label": "Ap Lei Chau Park" },
+            { "lon": 114.1552, "lat": 22.2478, "label": "Aberdeen Promenade" }
+          ]
+        },
+        {
+          "id": "wch-deep-water-repulse",
+          "name": "Wong Chuk Hang → Repulse Bay",
+          "subtitle": "~5.8 km coastal run",
+          "waypoints": [
+            { "lon": 114.1682, "lat": 22.2482, "label": "Wong Chuk Hang MTR" },
+            { "lon": 114.1842, "lat": 22.2458, "label": "Deep Water Bay" },
+            { "lon": 114.1968, "lat": 22.2368, "label": "Repulse Bay" }
+          ]
+        },
+        {
+          "id": "cyberport-aberdeen",
+          "name": "Cyberport → Aberdeen",
+          "subtitle": "~4.2 km sunset coast",
+          "waypoints": [
+            { "lon": 114.1312, "lat": 22.2602, "label": "Cyberport Waterfront" },
+            { "lon": 114.1455, "lat": 22.2498, "label": "Tin Wan" },
+            { "lon": 114.1552, "lat": 22.2478, "label": "Aberdeen Promenade" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Wong Chuk Hang → Deep Water Bay",
+        "points": [
+          [114.1682, 22.2482],
+          [114.1735, 22.2472],
+          [114.1792, 22.2465],
+          [114.1842, 22.2458]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Wong Chuk Hang MTR", "line": "South Island Line", "lon": 114.1682, "lat": 22.2482 },
+        { "name": "Lei Tung MTR", "line": "South Island Line", "lon": 114.1558, "lat": 22.2422 },
+        { "name": "South Horizons MTR", "line": "South Island Line", "lon": 114.1492, "lat": 22.2424 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Aberdeen Promenade (LCSD)",
+          "min_light_score": 86,
+          "coords": [[114.1492, 22.2492], [114.1552, 22.2478], [114.1602, 22.2468]]
+        },
+        {
+          "name": "Ap Lei Chau Wind Tower Park Promenade (LCSD)",
+          "min_light_score": 86,
+          "coords": [[114.1512, 22.2452], [114.1558, 22.2442], [114.1612, 22.2438]]
+        }
+      ]
+    },
+    {
+      "id": "yuen-long-tsw",
+      "fileSlug": "yuen-long",
+      "name": "Tin Shui Wai ↔ Yuen Long (NW NT)",
+      "shortName": "Tin Shui Wai / YL",
+      "region": "New Territories West",
+      "defaultCenter": [114.012, 22.448],
+      "defaultZoom": 12.6,
+      "hkoStations": ["Yuen Long Park", "Lau Fau Shan"],
+      "globalBbox": [22.426, 113.992, 22.470, 114.042],
+      "fetchBoxes": [
+        ["yl_tsw_west", 22.442, 113.992, 22.470, 114.018],
+        ["yl_town_east", 22.426, 114.014, 22.456, 114.042]
+      ],
+      "expresswayKeywords": [
+        "YUEN LONG HIGHWAY",
+        "SAN TIN HIGHWAY",
+        "LONG TIN ROAD FLYOVER",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "tsw-park-wetland",
+          "name": "Tin Shui Wai Park → Wetland",
+          "subtitle": "~3.8 km flat path",
+          "waypoints": [
+            { "lon": 114.0022, "lat": 22.4558, "label": "Tin Shui Wai Park" },
+            { "lon": 114.0042, "lat": 22.4672, "label": "Wetland Park" }
+          ]
+        },
+        {
+          "id": "tsw-yuen-long",
+          "name": "Tin Shui Wai → Yuen Long",
+          "subtitle": "~4.8 km town nullah",
+          "waypoints": [
+            { "lon": 114.0022, "lat": 22.4558, "label": "Tin Shui Wai Park" },
+            { "lon": 114.0272, "lat": 22.4445, "label": "Yuen Long Nullah" },
+            { "lon": 114.0342, "lat": 22.4458, "label": "Yuen Long MTR" }
+          ]
+        },
+        {
+          "id": "yl-nullah-loop",
+          "name": "Yuen Long Park ↔ Nullah",
+          "subtitle": "~4.0 km evening loop",
+          "waypoints": [
+            { "lon": 114.0185, "lat": 22.4412, "label": "Yuen Long Park" },
+            { "lon": 114.0342, "lat": 22.4458, "label": "Yuen Long MTR" },
+            { "lon": 114.0272, "lat": 22.4445, "label": "Yuen Long Nullah" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Tin Shui Wai → Yuen Long",
+        "points": [
+          [114.0022, 22.4558],
+          [114.0122, 22.4512],
+          [114.0222, 22.4465],
+          [114.0342, 22.4458]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Tin Shui Wai MTR", "line": "Tuen Ma Line", "lon": 114.0042, "lat": 22.4482 },
+        { "name": "Long Ping MTR", "line": "Tuen Ma Line", "lon": 114.0252, "lat": 22.4478 },
+        { "name": "Yuen Long MTR", "line": "Tuen Ma Line", "lon": 114.0342, "lat": 22.4458 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Tin Shui Wai Park Promenade (LCSD)",
+          "min_light_score": 86,
+          "coords": [[113.9985, 22.4525], [114.0022, 22.4558], [114.0062, 22.4595]]
+        }
+      ]
+    },
+    {
+      "id": "fanling-sheung-shui",
+      "fileSlug": "north-nt",
+      "name": "Fanling ↔ Sheung Shui (North NT)",
+      "shortName": "Fanling / Sheung Shui",
+      "region": "New Territories North",
+      "defaultCenter": [114.136, 22.496],
+      "defaultZoom": 13.0,
+      "hkoStations": ["Ta Kwu Ling", "Tai Po"],
+      "globalBbox": [22.478, 114.118, 22.514, 114.160],
+      "fetchBoxes": [
+        ["north_nt_core", 22.478, 114.118, 22.514, 114.160]
+      ],
+      "expresswayKeywords": [
+        "FANLING HIGHWAY",
+        "PO SHEK WU ROAD FLYOVER",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "fanling-sheung-shui-core",
+          "name": "Fanling → Sheung Shui",
+          "subtitle": "~3.5 km flat river",
+          "waypoints": [
+            { "lon": 114.1388, "lat": 22.4921, "label": "Fanling MTR" },
+            { "lon": 114.1278, "lat": 22.5012, "label": "Sheung Shui MTR" }
+          ]
+        },
+        {
+          "id": "north-district-park-loop",
+          "name": "North District Park Loop",
+          "subtitle": "~4.2 km lit park",
+          "waypoints": [
+            { "lon": 114.1278, "lat": 22.5012, "label": "Sheung Shui MTR" },
+            { "lon": 114.1342, "lat": 22.4982, "label": "North District Park" },
+            { "lon": 114.1388, "lat": 22.4921, "label": "Fanling MTR" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Fanling → Sheung Shui",
+        "points": [
+          [114.1388, 22.4921],
+          [114.1342, 22.4968],
+          [114.1278, 22.5012]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Fanling MTR", "line": "East Rail Line", "lon": 114.1388, "lat": 22.4921 },
+        { "name": "Sheung Shui MTR", "line": "East Rail Line", "lon": 114.1278, "lat": 22.5012 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "North District Park Running Track (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.1312, 22.4978], [114.1342, 22.4982], [114.1372, 22.4968]]
+        }
+      ]
+    },
+    {
+      "id": "tsing-yi-mei-foo",
+      "fileSlug": "tsing-yi",
+      "name": "Tsing Yi Promenade ↔ Kwai Fong ↔ Mei Foo",
+      "shortName": "Tsing Yi / Mei Foo",
+      "region": "Kwai Tsing / Kowloon W",
+      "defaultCenter": [114.118, 22.348],
+      "defaultZoom": 13.0,
+      "hkoStations": ["Tsing Yi", "Sham Shui Po"],
+      "globalBbox": [22.332, 114.092, 22.368, 114.148],
+      "fetchBoxes": [
+        ["tsing_yi_side", 22.340, 114.092, 22.368, 114.116],
+        ["kwai_fong_meifoo", 22.332, 114.114, 22.362, 114.148]
+      ],
+      "expresswayKeywords": [
+        "TSING KWAI HIGHWAY",
+        "WEST KOWLOON HIGHWAY",
+        "KWAI CHUNG ROAD FLYOVER",
+        "TSING SHA HIGHWAY",
+        "LANTAU LINK",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "tsing-yi-promenade",
+          "name": "Tsing Yi Promenade Out-Back",
+          "subtitle": "~4.0 km waterfront",
+          "waypoints": [
+            { "lon": 114.1078, "lat": 22.3585, "label": "Tsing Yi MTR" },
+            { "lon": 114.1095, "lat": 22.3512, "label": "Tsing Yi Promenade" },
+            { "lon": 114.1072, "lat": 22.3442, "label": "Tsing Yi South" }
+          ]
+        },
+        {
+          "id": "kwai-fong-mei-foo",
+          "name": "Kwai Fong → Mei Foo Park",
+          "subtitle": "~3.8 km park corridor",
+          "waypoints": [
+            { "lon": 114.1278, "lat": 22.3568, "label": "Kwai Fong MTR" },
+            { "lon": 114.1392, "lat": 22.3382, "label": "Mei Foo MTR" }
+          ]
+        },
+        {
+          "id": "tsing-yi-to-meifoo",
+          "name": "Tsing Yi → Mei Foo",
+          "subtitle": "~6.5 km cross-bridge",
+          "waypoints": [
+            { "lon": 114.1078, "lat": 22.3585, "label": "Tsing Yi MTR" },
+            { "lon": 114.1278, "lat": 22.3568, "label": "Kwai Fong MTR" },
+            { "lon": 114.1392, "lat": 22.3382, "label": "Mei Foo MTR" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: Tsing Yi Waterfront",
+        "points": [
+          [114.1078, 22.3585],
+          [114.1095, 22.3532],
+          [114.1095, 22.3492],
+          [114.1072, 22.3442]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Tsing Yi MTR", "line": "TCL / AEL", "lon": 114.1078, "lat": 22.3585 },
+        { "name": "Kwai Fong MTR", "line": "Tsuen Wan Line", "lon": 114.1278, "lat": 22.3568 },
+        { "name": "Lai King MTR", "line": "TCL / TWL", "lon": 114.1262, "lat": 22.3484 },
+        { "name": "Mei Foo MTR", "line": "TWL / TML", "lon": 114.1392, "lat": 22.3382 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "Tsing Yi Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.1025, 22.3622], [114.1078, 22.3585], [114.1098, 22.3512], [114.1078, 22.3442]]
+        },
+        {
+          "name": "Lai Chi Kok Park Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.1342, 22.3388], [114.1382, 22.3368], [114.1422, 22.3362]]
+        }
+      ]
     }
   ]
 }
