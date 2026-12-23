@@ -140,7 +140,7 @@
             <div class="section-block">
               <div class="section-head">
                 <label for="corridor-select" class="section-label">HK Running Corridor</label>
-                <span id="corridor-load-status" class="mono-dim">4 corridors</span>
+                <span id="corridor-load-status" class="mono-dim">5 corridors</span>
               </div>
               <select id="corridor-select" class="corridor-select" aria-label="Select Hong Kong running corridor"></select>
             </div>
@@ -148,7 +148,11 @@
             <div class="section-block">
               <div class="section-head">
                 <h2 id="presets-heading" class="section-label">Corridor Presets</h2>
-                <button type="button" id="clear-route-btn" class="link-btn">Clear</button>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" id="reverse-route-btn" class="link-btn" title="Reverse start and finish">⇄ Reverse</button>
+                  <button type="button" id="loop-route-btn" class="link-btn" title="Convert route into out-and-back loop">×2 Loop</button>
+                  <button type="button" id="clear-route-btn" class="link-btn">Clear</button>
+                </div>
               </div>
               <div id="preset-grid" class="preset-grid"></div>
               <p class="hint-text">Or click anywhere on the map to add Start, Via, and Finish waypoints.</p>

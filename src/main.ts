@@ -164,6 +164,7 @@ let waypoints: RouteWaypoint[] = [...PRESET_ROUTES[0].waypoints];
 let safetyBias = 0.65;
 let currentPlanResult: RouteAnalysisResult | null = null;
 let currentAuditResult: RouteAnalysisResult | null = null;
+let activePois: { kind: string; name: string; detail: string; is24h: boolean; lon: number; lat: number }[] = [];
 let flagPlacementMode = false;
 let pendingFlagCoords: [number, number] | null = null;
 let fieldFlags: FieldFlag[] = loadFieldFlags();
@@ -189,6 +190,8 @@ const elSafetyReadout = document.getElementById('safety-slider-readout')!;
 const elWaypointsStrip = document.getElementById('waypoints-strip')!;
 const elRouteReport = document.getElementById('route-report')!;
 const elAuditReport = document.getElementById('audit-report')!;
+const elReverseRouteBtn = document.getElementById('reverse-route-btn')!;
+const elLoopRouteBtn = document.getElementById('loop-route-btn')!;
 const elClearRouteBtn = document.getElementById('clear-route-btn')!;
 const elGpxInput = document.getElementById('gpx-file-input') as HTMLInputElement;
 const elGpxDropzone = document.getElementById('gpx-dropzone')!;
@@ -475,6 +478,13 @@ function renderAnalysisInto(container: HTMLElement, analysis: RouteAnalysisResul
       </button>
     </div>
 
+    <div id="bailouts-block-${analysis.mode}" style="margin-top:14px;" hidden>
+      <div class="section-head">
+        <h3 class="section-label">Nearest Bailout POIs Along Route</h3>
+      </div>
+      <ul class="hazard-list" id="bailouts-list-${analysis.mode}"></ul>
+    </div>
+
     <div style="margin-top:14px;">
       <div class="section-head">
         <h3 class="section-label">Flagged Dark Gaps &amp; Hazards (${analysis.hazards.length})</h3>
@@ -482,6 +492,69 @@ function renderAnalysisInto(container: HTMLElement, analysis: RouteAnalysisResul
       <ul class="hazard-list" id="hazards-list-${analysis.mode}"></ul>
     </div>
   `;
+
+  // Nearest Bailout POIs (MTR / FEHD Toilet / LCSD Water)
+  if (activePois.length > 0 && analysis.trackCoords.length > 0) {
+    const stride = Math.max(1, Math.floor(analysis.trackCoords.length / 40));
+    const sampledTrack = analysis.trackCoords.filter((_, i) => i % stride === 0);
+    const nearestByKind = new Map<string, { poi: (typeof activePois)[number]; distM: number }>();
+
+    for (const poi of activePois) {
+      let bestSq = Infinity;
+      for (const [tlon, tlat] of sampledTrack) {
+        const dx = (poi.lon - tlon) * 102900;
+        const dy = (poi.lat - tlat) * 110735;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < bestSq) bestSq = dSq;
+      }
+      const distM = Math.round(Math.sqrt(bestSq));
+      const prev = nearestByKind.get(poi.kind);
+      if (!prev || distM < prev.distM) {
+        nearestByKind.set(poi.kind, { poi, distM });
+      }
+    }
+
+    const bailBlock = container.querySelector<HTMLElement>(`#bailouts-block-${analysis.mode}`)!;
+    const bailUl = container.querySelector(`#bailouts-list-${analysis.mode}`)!;
+    const order: { kind: string; label: string; color: string }[] = [
+      { kind: 'mtr', label: 'Nearest MTR', color: '#A78BFA' },
+      { kind: 'toilet', label: 'Nearest Toilet', color: '#34D399' },
+      { kind: 'water', label: 'Nearest Water', color: '#38BDF8' },
+    ];
+    let rendered = 0;
+    for (const item of order) {
+      const hit = nearestByKind.get(item.kind);
+      if (!hit) continue;
+      rendered += 1;
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hazard-item';
+      btn.innerHTML = `
+        <span>
+          <span class="hazard-title">${hit.poi.name}</span>
+          <span class="hazard-sub">${item.label}${hit.poi.is24h ? ' · 24h' : ''} · ${hit.poi.detail}</span>
+        </span>
+        <span class="hazard-tag" style="background:rgba(255,255,255,0.08);color:${item.color};">${hit.distM} m</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!elLayerPois.checked) {
+          elLayerPois.checked = true;
+          void mapCtrl.setOverlayVisibility({
+            lamps: elLayerLamps.checked,
+            darkGaps: elLayerDarkGaps.checked,
+            excavations: elLayerExcavations.checked,
+            pois: true,
+            expresswayLamps: elLayerExpressway.checked,
+          });
+        }
+        mapCtrl.focusPoint(hit.poi.lon, hit.poi.lat, 16.5);
+      });
+      li.appendChild(btn);
+      bailUl.appendChild(li);
+    }
+    bailBlock.hidden = rendered === 0;
+  }
 
   // Wire interactive profile strip segments
   const stripEl = container.querySelector(`#profile-strip-${analysis.mode}`)!;
@@ -841,6 +914,23 @@ async function loadCorridor(entry: CorridorManifestEntry): Promise<void> {
         .catch(() => ({ type: 'FeatureCollection', features: [] })),
     ]);
 
+    activePois = Array.isArray(poisData?.features)
+      ? poisData.features
+          .filter((f: GeoJSON.Feature) => f.geometry?.type === 'Point')
+          .map((f: GeoJSON.Feature) => {
+            const coords = f.geometry.coordinates as [number, number];
+            const p = (f.properties ?? {}) as Record<string, unknown>;
+            return {
+              kind: String(p.kind ?? 'toilet'),
+              name: String(p.name ?? 'POI'),
+              detail: String(p.detail ?? ''),
+              is24h: Boolean(p.is24h),
+              lon: coords[0],
+              lat: coords[1],
+            };
+          })
+      : [];
+
     renderCorridorMeta(workerInit.meta);
     await Promise.all([
       mapCtrl.setLampData(lampsData),
@@ -892,6 +982,27 @@ function bindEvents(): void {
         void recomputePlannedRoute(false);
       }
     }, 110);
+  });
+
+  elReverseRouteBtn.addEventListener('click', () => {
+    if (waypoints.length < 2) return;
+    selectedPresetId = null;
+    waypoints.reverse();
+    renderPresets();
+    void recomputePlannedRoute(false);
+  });
+
+  elLoopRouteBtn.addEventListener('click', () => {
+    if (waypoints.length < 2) return;
+    const first = waypoints[0];
+    const last = waypoints[waypoints.length - 1];
+    // Avoid duplicating if already a loop
+    if (Math.hypot(first.lon - last.lon, first.lat - last.lat) < 0.0005) return;
+    selectedPresetId = null;
+    const returnLeg = waypoints.slice(0, -1).reverse().map((w) => ({ ...w }));
+    waypoints = [...waypoints, ...returnLeg];
+    renderPresets();
+    void recomputePlannedRoute(true);
   });
 
   elClearRouteBtn.addEventListener('click', () => {

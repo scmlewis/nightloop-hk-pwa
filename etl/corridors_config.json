@@ -381,6 +381,109 @@
           "coords": [[114.2485, 22.3032], [114.2545, 22.3028], [114.2605, 22.3032], [114.2665, 22.3018], [114.2702, 22.2958]]
         }
       ]
+    },
+    {
+      "id": "kowloon-harbourfront",
+      "fileSlug": "kowloon",
+      "name": "Kowloon Harbourfront (West Kowloon ↔ Kai Tak ↔ Kwun Tong)",
+      "shortName": "Kowloon Harbour",
+      "region": "Kowloon",
+      "defaultCenter": [114.192, 22.307],
+      "defaultZoom": 12.8,
+      "hkoStations": ["Kai Tak Runway Park", "Hong Kong Observatory", "Kwun Tong"],
+      "globalBbox": [22.292, 114.152, 22.326, 114.228],
+      "fetchBoxes": [
+        ["kowloon_west", 22.292, 114.152, 22.312, 114.190],
+        ["kowloon_east", 22.304, 114.188, 22.326, 114.228]
+      ],
+      "expresswayKeywords": [
+        "WEST KOWLOON HIGHWAY",
+        "KWUN TONG BYPASS",
+        "EAST KOWLOON CORRIDOR",
+        "KAI TAK TUNNEL",
+        "EXPRESSWAY",
+        "HIGHWAY",
+        "SLIP ROAD",
+        "FLYOVER",
+        "VIADUCT"
+      ],
+      "presets": [
+        {
+          "id": "wk-tst-hunghom",
+          "name": "West Kowloon → Hung Hom",
+          "subtitle": "~4.8 km harbour lights",
+          "waypoints": [
+            { "lon": 114.1566, "lat": 22.3007, "label": "West Kowloon Art Park" },
+            { "lon": 114.1722, "lat": 22.2938, "label": "TST Promenade" },
+            { "lon": 114.1862, "lat": 22.3005, "label": "Hung Hom Promenade" }
+          ]
+        },
+        {
+          "id": "kaitak-kwun-tong",
+          "name": "Kai Tak → Kwun Tong",
+          "subtitle": "~4.2 km runway & bay",
+          "waypoints": [
+            { "lon": 114.2122, "lat": 22.3065, "label": "Kai Tak Runway Park" },
+            { "lon": 114.2192, "lat": 22.3122, "label": "Kwun Tong Promenade" }
+          ]
+        },
+        {
+          "id": "full-kowloon-harbour",
+          "name": "West Kowloon → Kwun Tong",
+          "subtitle": "~10.5 km full Kowloon",
+          "waypoints": [
+            { "lon": 114.1566, "lat": 22.3007, "label": "West Kowloon Art Park" },
+            { "lon": 114.1722, "lat": 22.2938, "label": "TST Promenade" },
+            { "lon": 114.1862, "lat": 22.3005, "label": "Hung Hom Promenade" },
+            { "lon": 114.2192, "lat": 22.3122, "label": "Kwun Tong Promenade" }
+          ]
+        },
+        {
+          "id": "kai-tak-station-runway",
+          "name": "Kai Tak Station → Runway",
+          "subtitle": "~3.8 km flat tempo",
+          "waypoints": [
+            { "lon": 114.1992, "lat": 22.3238, "label": "Kai Tak MTR" },
+            { "lon": 114.2055, "lat": 22.3152, "label": "Kai Tak Sports Park" },
+            { "lon": 114.2122, "lat": 22.3065, "label": "Kai Tak Runway Park" }
+          ]
+        }
+      ],
+      "sampleGpx": {
+        "title": "Sample GPX: West Kowloon → Hung Hom",
+        "points": [
+          [114.1566, 22.3007],
+          [114.1635, 22.2975],
+          [114.1722, 22.2938],
+          [114.1795, 22.2982],
+          [114.1862, 22.3005]
+        ]
+      },
+      "mtrStations": [
+        { "name": "Kowloon / Austin MTR", "line": "Tuen Ma / TCL", "lon": 114.1615, "lat": 22.3048 },
+        { "name": "East TST MTR", "line": "Tuen Ma Line", "lon": 114.1755, "lat": 22.2956 },
+        { "name": "Hung Hom MTR", "line": "East Rail / TML", "lon": 114.1816, "lat": 22.3029 },
+        { "name": "Whampoa MTR", "line": "Kwun Tong Line", "lon": 114.1896, "lat": 22.3052 },
+        { "name": "Kai Tak MTR", "line": "Tuen Ma Line", "lon": 114.1992, "lat": 22.3238 },
+        { "name": "Kwun Tong MTR", "line": "Kwun Tong Line", "lon": 114.2258, "lat": 22.3122 }
+      ],
+      "lcsdOverrides": [
+        {
+          "name": "West Kowloon Art Park Promenade",
+          "min_light_score": 90,
+          "coords": [[114.1538, 22.3016], [114.1585, 22.2998], [114.1652, 22.2982], [114.1688, 22.2962]]
+        },
+        {
+          "name": "Tsim Sha Tsui & Hung Hom Promenade (LCSD)",
+          "min_light_score": 92,
+          "coords": [[114.1688, 22.2952], [114.1742, 22.2938], [114.1795, 22.2978], [114.1862, 22.3005], [114.1912, 22.3038]]
+        },
+        {
+          "name": "Kai Tak Runway Park & Kwun Tong Promenade (LCSD)",
+          "min_light_score": 88,
+          "coords": [[114.2122, 22.3065], [114.2082, 22.3118], [114.2135, 22.3155], [114.2188, 22.3132], [114.2238, 22.3085]]
+        }
+      ]
     }
   ]
 }
