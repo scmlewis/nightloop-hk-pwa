@@ -18,6 +18,8 @@ jobs:
           python-version: '3.12'
       - name: Run multi-corridor HK ETL (live HyD + CSDI + FEHD + LCSD + HKO)
         run: python3 etl/build_corridor.py --force
+      - name: Validate corridor graphs, thresholds & preset connectivity
+        run: python3 etl/validate_corridors.py
       - name: Commit updated corridor assets
         run: |
           git config user.name "nightloop-etl-bot"

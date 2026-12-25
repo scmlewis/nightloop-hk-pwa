@@ -154,8 +154,8 @@
           "subtitle": "~5.8 km coastal loop",
           "waypoints": [
             { "lon": 114.2116, "lat": 22.4255, "label": "Science Park" },
-            { "lon": 114.2044, "lat": 22.4418, "label": "Pak Shek Kok" },
-            { "lon": 114.1862, "lat": 22.4508, "label": "Tai Po Waterfront" }
+            { "lon": 114.2017, "lat": 22.4350, "label": "Pak Shek Kok" },
+            { "lon": 114.1835, "lat": 22.4417, "label": "Tai Po Waterfront" }
           ]
         },
         {
@@ -165,7 +165,7 @@
           "waypoints": [
             { "lon": 114.1885, "lat": 22.3818, "label": "Sha Tin MTR" },
             { "lon": 114.2116, "lat": 22.4255, "label": "Science Park" },
-            { "lon": 114.1862, "lat": 22.4508, "label": "Tai Po Waterfront" }
+            { "lon": 114.1835, "lat": 22.4417, "label": "Tai Po Waterfront" }
           ]
         },
         {

@@ -175,6 +175,7 @@ let lastGpsCheckAt = 0;
 // --- DOM References ---
 const elBrandSubtitle = document.getElementById('brand-subtitle')!;
 const elCorridorSelect = document.getElementById('corridor-select') as HTMLSelectElement;
+const elNearMeBtn = document.getElementById('near-me-btn')!;
 const elCorridorLoadStatus = document.getElementById('corridor-load-status')!;
 const elPresetsHeading = document.getElementById('presets-heading')!;
 const elHkoBar = document.getElementById('hko-bar')!;
@@ -213,6 +214,7 @@ const elCorridorStats = document.getElementById('corridor-stats')!;
 const elPwaCacheStatus = document.getElementById('pwa-cache-status')!;
 const elStatLampsCount = document.getElementById('stat-lamps-count')!;
 const elStatPoisCount = document.getElementById('stat-pois-count')!;
+const elCacheCorridorBtn = document.getElementById('cache-corridor-btn') as HTMLButtonElement;
 const elRefreshHkoBtn = document.getElementById('refresh-hko-btn')!;
 const elOpenMethodBtn = document.getElementById('open-methodology-btn')!;
 const elFlagDialog = document.getElementById('flag-dialog') as HTMLDialogElement;
@@ -490,6 +492,9 @@ function renderAnalysisInto(container: HTMLElement, analysis: RouteAnalysisResul
         <h3 class="section-label">Flagged Dark Gaps &amp; Hazards (${analysis.hazards.length})</h3>
       </div>
       <ul class="hazard-list" id="hazards-list-${analysis.mode}"></ul>
+      <p class="hint-text" style="margin-top:10px;">
+        HyD/CSDI data updates weekly–quarterly · blown bulbs &amp; barriers happen · always carry a headlamp.
+      </p>
     </div>
   `;
 
@@ -941,14 +946,89 @@ async function loadCorridor(entry: CorridorManifestEntry): Promise<void> {
     ]);
 
     elCorridorLoadStatus.textContent = `${entry.stats.totalFootpathKm} km · ${entry.stats.bailoutPoiCount} POIs`;
+    void updateCorridorCacheUi(entry);
     await recomputePlannedRoute(true);
   } catch (err) {
     console.error('[NightLoop] Corridor load failed:', err);
-    elCorridorLoadStatus.textContent = 'Load failed';
-    elRouteReport.innerHTML = `<div class="empty-state"><p style="color:#FDA4AF">Could not load ${entry.shortName}: ${
-      err instanceof Error ? err.message : String(err)
-    }</p></div>`;
+    const offlineMsg = !navigator.onLine
+      ? `You are offline and "${entry.shortName}" has not been saved for offline use yet. Reconnect and tap "Save Corridor Offline" in Field Tools.`
+      : `Could not load ${entry.shortName}: ${err instanceof Error ? err.message : String(err)}`;
+    elCorridorLoadStatus.textContent = !navigator.onLine ? 'Not cached' : 'Load failed';
+    elRouteReport.innerHTML = `<div class="empty-state"><p style="color:#FDA4AF">${offlineMsg}</p></div>`;
   }
+}
+
+async function updateCorridorCacheUi(entry: CorridorManifestEntry): Promise<void> {
+  if (!('caches' in window)) {
+    elCacheCorridorBtn.textContent = 'Offline Cache Unsupported';
+    elCacheCorridorBtn.disabled = true;
+    return;
+  }
+  try {
+    const graphHref = new URL(entry.graphUrl, document.baseURI).href;
+    const hit = await caches.match(graphHref);
+    if (hit) {
+      elCacheCorridorBtn.textContent = `✓ ${entry.shortName} Saved Offline`;
+      elCacheCorridorBtn.disabled = false;
+    } else {
+      elCacheCorridorBtn.textContent = `Save ${entry.shortName} Offline`;
+      elCacheCorridorBtn.disabled = false;
+    }
+  } catch {
+    elCacheCorridorBtn.textContent = `Save ${entry.shortName} Offline`;
+    elCacheCorridorBtn.disabled = false;
+  }
+}
+
+async function saveActiveCorridorOffline(): Promise<void> {
+  if (!activeCorridor || !('caches' in window)) return;
+  const entry = activeCorridor;
+  elCacheCorridorBtn.disabled = true;
+  elCacheCorridorBtn.textContent = `Saving ${entry.shortName}…`;
+  try {
+    const cache = await caches.open('nightloop-corridors-cache');
+    const urls = [entry.graphUrl, entry.lampsUrl, entry.excavationsUrl, entry.poisUrl].map(
+      (u) => new URL(u, document.baseURI).href
+    );
+    await cache.addAll(urls);
+    elCacheCorridorBtn.textContent = `✓ ${entry.shortName} Saved Offline`;
+    elPwaCacheStatus.textContent = 'Cached Offline';
+  } catch (err) {
+    console.warn('[NightLoop] Offline corridor save failed:', err);
+    elCacheCorridorBtn.textContent = 'Save Failed (Check Network)';
+  } finally {
+    elCacheCorridorBtn.disabled = false;
+  }
+}
+
+function selectNearestCorridor(): void {
+  if (!('geolocation' in navigator) || corridorsList.length === 0) {
+    elCorridorLoadStatus.textContent = 'GPS unavailable';
+    return;
+  }
+  elNearMeBtn.textContent = 'Locating…';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      elNearMeBtn.textContent = '◎ Near Me';
+      const { longitude, latitude } = pos.coords;
+      let best = corridorsList[0];
+      let bestDist = Infinity;
+      for (const c of corridorsList) {
+        const d = Math.hypot(c.defaultCenter[0] - longitude, c.defaultCenter[1] - latitude);
+        if (d < bestDist) {
+          bestDist = d;
+          best = c;
+        }
+      }
+      elCorridorSelect.value = best.id;
+      void loadCorridor(best);
+    },
+    () => {
+      elNearMeBtn.textContent = '◎ Near Me';
+      elCorridorLoadStatus.textContent = 'Location denied';
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+  );
 }
 
 // --- Event Wiring ---
@@ -959,6 +1039,9 @@ function bindEvents(): void {
     const next = corridorsList.find((c) => c.id === elCorridorSelect.value);
     if (next) void loadCorridor(next);
   });
+
+  elNearMeBtn.addEventListener('click', () => selectNearestCorridor());
+  elCacheCorridorBtn.addEventListener('click', () => void saveActiveCorridorOffline());
 
   document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {

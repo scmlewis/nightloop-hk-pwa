@@ -11,7 +11,9 @@
     />
     <title>NightLoop HK — Lamp-Post Night Run &amp; Safety Route Scorer</title>
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -140,7 +142,10 @@
             <div class="section-block">
               <div class="section-head">
                 <label for="corridor-select" class="section-label">HK Running Corridor</label>
-                <span id="corridor-load-status" class="mono-dim">10 corridors</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" id="near-me-btn" class="link-btn" title="Auto-select closest corridor via GPS">◎ Near Me</button>
+                  <span id="corridor-load-status" class="mono-dim">10 corridors</span>
+                </div>
               </div>
               <select id="corridor-select" class="corridor-select" aria-label="Select Hong Kong running corridor"></select>
             </div>
@@ -277,8 +282,11 @@
               </div>
               <dl id="corridor-stats" class="meta-grid"></dl>
               <div class="action-row">
-                <button type="button" id="refresh-hko-btn" class="btn-secondary">Refresh Live HKO</button>
-                <button type="button" id="open-methodology-btn" class="btn-ghost">Scoring &amp; Data Sources</button>
+                <button type="button" id="cache-corridor-btn" class="btn-primary">Save Corridor Offline</button>
+                <button type="button" id="refresh-hko-btn" class="btn-secondary">Refresh HKO</button>
+              </div>
+              <div class="action-row">
+                <button type="button" id="open-methodology-btn" class="btn-ghost" style="width:100%;">Scoring, Data Sources &amp; Safety Notice</button>
               </div>
             </div>
           </section>
@@ -347,6 +355,9 @@
               <strong>Night Thermal Comfort:</strong> Live HKO <code>rhrread</code> + <code>warnsum</code> feeds compute regional Dew Point across Tsuen Wan &amp; Tuen Mun stations.
             </li>
           </ul>
+          <p style="padding:10px 12px;border-radius:8px;background:rgba(245,166,35,0.12);border:1px solid rgba(245,166,35,0.35);color:#FDE68A;">
+            <strong>Safety Notice:</strong> Government lighting and excavation datasets refresh quarterly/weekly and cannot detect blown bulbs, temporary barriers, or local weather hazards. Always carry a headlamp, reflective gear, and use real-world judgement at night.
+          </p>
           <p class="mono-dim">
             Data attribution: Highways Department (HyD), Lands Department (CSDI 3D Pedestrian Network), FEHD (Public Toilets), LCSD (Water Dispensers), Hong Kong Observatory (HKO). Map tiles © Esri, OSM contributors.
           </p>

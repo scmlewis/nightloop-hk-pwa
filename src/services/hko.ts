@@ -20,7 +20,7 @@ const PROXY_RHRREAD = './__hko?dataType=rhrread&lang=en';
 const PROXY_WARNSUM = './__hko?dataType=warnsum&lang=en';
 
 /** Magnus formula for Dew Point (°C) — key predictor of HK nighttime running sweat evaporation */
-function computeDewPoint(tempC: number, rhPct: number): number {
+export function computeDewPoint(tempC: number, rhPct: number): number {
   const a = 17.625;
   const b = 243.04;
   const rh = Math.max(1, Math.min(100, rhPct));
@@ -28,7 +28,7 @@ function computeDewPoint(tempC: number, rhPct: number): number {
   return Math.round(((b * alpha) / (a - alpha)) * 10) / 10;
 }
 
-function classifyNightComfort(dewPointC: number): {
+export function classifyNightComfort(dewPointC: number): {
   comfortLabel: HkoNightConditions['comfortLabel'];
   comfortClass: HkoNightConditions['comfortClass'];
 } {
