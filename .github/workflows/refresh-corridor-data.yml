@@ -6,14 +6,19 @@ on:
     - cron: '0 18 * * 0'
   workflow_dispatch:
 
+concurrency:
+  group: refresh-corridor-data
+  cancel-in-progress: false
+
 jobs:
   etl:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Run multi-corridor HK ETL (live HyD + CSDI + FEHD + LCSD + HKO)
@@ -25,5 +30,10 @@ jobs:
           git config user.name "nightloop-etl-bot"
           git config user.email "bot@users.noreply.github.com"
           git add public/data/
-          git diff --staged --quiet || git commit -m "chore(data): weekly multi-corridor HyD, excavation & POI refresh"
-          git push
+          if git diff --staged --quiet; then
+            echo "No corridor data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(data): weekly multi-corridor HyD, excavation & POI refresh"
+          git pull --rebase origin main
+          git push origin main

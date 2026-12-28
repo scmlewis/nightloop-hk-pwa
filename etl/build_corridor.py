@@ -26,6 +26,8 @@ import io
 import json
 import math
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -70,13 +72,34 @@ def point_to_segment_dist_sq(
     return (px - cx) ** 2 + (py - cy) ** 2
 
 
-def fetch_url(url: str, timeout: int = 45) -> bytes:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "NightLoopHK-ETL/2.0 (+https://data.gov.hk)"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+def fetch_url(url: str, timeout: int = 45, max_attempts: int = 4) -> bytes:
+    last_exc: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "NightLoopHK-ETL/2.0 (+https://data.gov.hk)"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            # Retry only on rate-limit or transient server errors
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == max_attempts:
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt == max_attempts:
+                raise
+        delay = 3 * (2 ** (attempt - 1))
+        print(
+            f"  [retry {attempt}/{max_attempts - 1}] {url[:80]}... ({last_exc}); "
+            f"waiting {delay}s",
+            flush=True,
+        )
+        time.sleep(delay)
+    assert last_exc is not None
+    raise last_exc
 
 
 def fetch_cached(name: str, url: str, force: bool = False) -> bytes:

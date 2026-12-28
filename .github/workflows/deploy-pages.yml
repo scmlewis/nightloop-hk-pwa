@@ -3,6 +3,9 @@ name: Deploy PWA to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ['Refresh HK Corridor Data']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -16,10 +19,13 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -27,7 +33,7 @@ jobs:
       - run: npm test
       - run: python3 etl/validate_corridors.py
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -39,4 +45,4 @@ jobs:
     needs: build
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
