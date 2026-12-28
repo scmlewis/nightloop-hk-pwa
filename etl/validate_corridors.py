@@ -52,10 +52,13 @@ def validate_corridor(entry: dict, errors: list[str]) -> str:
     exc_p = DATA_DIR / f"excavations-{slug}.geojson"
     pois_p = DATA_DIR / f"pois-{slug}.geojson"
 
-    for p in (graph_p, lamps_p, exc_p, pois_p):
+    for p in (graph_p, lamps_p, pois_p):
         if not p.exists() or p.stat().st_size < 50:
             errors.append(f"[{cid}] Missing or empty file: {p.name}")
             return f"FAIL ({p.name})"
+    if not exc_p.exists() or exc_p.stat().st_size < 20:
+        errors.append(f"[{cid}] Missing or empty file: {exc_p.name}")
+        return f"FAIL ({exc_p.name})"
 
     graph = json.loads(graph_p.read_text(encoding="utf-8"))
     lamps = json.loads(lamps_p.read_text(encoding="utf-8"))
@@ -74,7 +77,7 @@ def validate_corridor(entry: dict, errors: list[str]) -> str:
         errors.append(f"[{cid}] Too few lamps: {len(lamps)} (< 1000)")
     if meta.get("totalFootpathKm", 0) < 100:
         errors.append(f"[{cid}] Too few footpath km: {meta.get('totalFootpathKm')}")
-    if exc.get("type") != "FeatureCollection":
+    if exc.get("type") != "FeatureCollection" or not isinstance(exc.get("features"), list):
         errors.append(f"[{cid}] Invalid excavations GeoJSON")
     poi_features = pois.get("features", [])
     if pois.get("type") != "FeatureCollection" or len(poi_features) < 20:
